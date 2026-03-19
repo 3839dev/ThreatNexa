@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+
+{% block title %}Settings{% endblock %}
+{% block page_title %}Account Settings{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-4xl">
+    <!-- Change Username -->
+    <div class="glass rounded-xl p-6">
+        <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+            <svg class="w-5 h-5 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Change Username
+        </h3>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Current Username</label>
+                <input type="text" value="{{ current_user.username }}" disabled class="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 rounded-lg text-gray-400 cursor-not-allowed">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">New Username</label>
+                <input type="text" id="newUsername" placeholder="Enter new username" class="w-full px-4 py-2 bg-gray-900 border border-gray-600 rounded-lg text-white focus:border-neon-teal focus:outline-none transition">
+                <p class="text-xs text-gray-400 mt-1">Username must be 3-20 characters, alphanumeric and underscores only</p>
+            </div>
+            
+            <button onclick="changeUsername()" class="w-full px-4 py-2 rounded-lg bg-neon-teal/20 text-neon-teal hover:bg-neon-teal/30 transition-all font-medium">
+                Update Username
+            </button>
+        </div>
+    </div>
+    
+    <!-- Change Password -->
+    <div class="glass rounded-xl p-6">
+        <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+            <svg class="w-5 h-5 text-neon-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            Change Password
+        </h3>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Current Password</label>
+                <input type="password" id="currentPassword" placeholder="Enter your current password" class="w-full px-4 py-2 bg-gray-900 border border-gray-600 rounded-lg text-white focus:border-neon-purple focus:outline-none transition">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">New Password</label>
+                <input type="password" id="newPassword" placeholder="Enter new password" class="w-full px-4 py-2 bg-gray-900 border border-gray-600 rounded-lg text-white focus:border-neon-purple focus:outline-none transition">
+                <p class="text-xs text-gray-400 mt-1">Minimum 8 characters, must include uppercase, number, and special character</p>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Confirm New Password</label>
+                <input type="password" id="confirmPassword" placeholder="Confirm new password" class="w-full px-4 py-2 bg-gray-900 border border-gray-600 rounded-lg text-white focus:border-neon-purple focus:outline-none transition">
+            </div>
+            
+            <button onclick="changePassword()" class="w-full px-4 py-2 rounded-lg bg-neon-purple/20 text-neon-purple hover:bg-neon-purple/30 transition-all font-medium">
+                Update Password
+            </button>
+        </div>
+    </div>
+    
+    <!-- Change Email -->
+    <div class="glass rounded-xl p-6">
+        <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+            <svg class="w-5 h-5 text-neon-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            Change Email
+        </h3>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Current Email</label>
+                <input type="email" value="{{ current_user.email }}" disabled class="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 rounded-lg text-gray-400 cursor-not-allowed">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">New Email</label>
+                <input type="email" id="newEmail" placeholder="Enter new email address" class="w-full px-4 py-2 bg-gray-900 border border-gray-600 rounded-lg text-white focus:border-neon-blue focus:outline-none transition">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Password Confirmation</label>
+                <input type="password" id="emailPassword" placeholder="Enter your password to confirm" class="w-full px-4 py-2 bg-gray-900 border border-gray-600 rounded-lg text-white focus:border-neon-blue focus:outline-none transition">
+            </div>
+            
+            <button onclick="changeEmail()" class="w-full px-4 py-2 rounded-lg bg-neon-blue/20 text-neon-blue hover:bg-neon-blue/30 transition-all font-medium">
+                Update Email
+            </button>
+        </div>
+    </div>
+    
+    <!-- Account Information -->
+    <div class="glass rounded-xl p-6">
+        <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+            <svg class="w-5 h-5 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Account Information
+        </h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <p class="text-sm text-gray-400 mb-1">Role</p>
+                <p class="text-white font-medium">{{ current_user.role }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-400 mb-1">Account Status</p>
+                <div class="flex items-center gap-2">
+                    {% if current_user.is_approved %}
+                    <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                    <span class="text-white font-medium">Approved</span>
+                    {% else %}
+                    <span class="w-2 h-2 bg-yellow-500 rounded-full"></span>
+                    <span class="text-white font-medium">Pending Approval</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div>
+                <p class="text-sm text-gray-400 mb-1">Joined</p>
+                <p class="text-white font-medium">{{ current_user.created_at.strftime('%B %d, %Y') }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-400 mb-1">Last Login</p>
+                <p class="text-white font-medium">
+                    {% if current_user.last_login %}
+                    {{ current_user.last_login.strftime('%B %d, %Y at %I:%M %p') }}
+                    {% else %}
+                    Never
+                    {% endif %}
+                </p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-400 mb-1">Password Last Changed</p>
+                <p class="text-white font-medium">{{ current_user.password_last_changed.strftime('%B %d, %Y') }}</p>
+            </div>
+            {% if current_user.role == 'MAIN_ADMIN' or current_user.role == 'SUPER_ADMIN' %}
+            <div>
+                <p class="text-sm text-gray-400 mb-1">Admin Since</p>
+                <p class="text-white font-medium">{{ current_user.created_at.strftime('%B %d, %Y') }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Danger Zone -->
+    <div class="glass rounded-xl p-6 border-l-4 border-red-500">
+        <h3 class="text-xl font-bold text-red-500 mb-6 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4v2m0 4v2M6.3 5.7a2 2 0 00-2.83 2.83M6.3 5.7a2 2 0 112.83 2.83m-4 0a2 2 0 00-2.83 2.83"/>
+            </svg>
+            Danger Zone
+        </h3>
+        
+        <div class="space-y-3 text-sm text-gray-300">
+            <p>These actions are irreversible. Please proceed with caution.</p>
+            
+            <button onclick="deleteAccount()" class="w-full px-4 py-3 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-all font-medium">
+                Delete My Account
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function changeUsername() {
+    const newUsername = document.getElementById('newUsername').value.trim();
+    
+    if (!newUsername) {
+        showNotification('Please enter a new username', 'error');
+        return;
+    }
+    
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(newUsername)) {
+        showNotification('Username must be 3-20 characters, alphanumeric and underscores only', 'error');
+        return;
+    }
+    
+    fetch('/api/settings/change-username', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.content || ''
+        },
+        body: JSON.stringify({ new_username: newUsername })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Username updated successfully', 'success');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showNotification(data.error || 'Error updating username', 'error');
+        }
+    })
+    .catch(e => showNotification('Error: ' + e.message, 'error'));
+}
+
+function changePassword() {
+    const currentPassword = document.getElementById('currentPassword').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        showNotification('Please fill in all password fields', 'error');
+        return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+        showNotification('New passwords do not match', 'error');
+        return;
+    }
+    
+    if (newPassword.length < 8) {
+        showNotification('Password must be at least 8 characters', 'error');
+        return;
+    }
+    
+    if (!/[A-Z]/.test(newPassword) || !/[0-9]/.test(newPassword) || !/[!@#$%^&*(),.?":{}|<>]/.test(newPassword)) {
+        showNotification('Password must include uppercase, number, and special character', 'error');
+        return;
+    }
+    
+    fetch('/api/settings/change-password', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.content || ''
+        },
+        body: JSON.stringify({
+            current_password: currentPassword,
+            new_password: newPassword
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Password updated successfully', 'success');
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+        } else {
+            showNotification(data.error || 'Error updating password', 'error');
+        }
+    })
+    .catch(e => showNotification('Error: ' + e.message, 'error'));
+}
+
+function changeEmail() {
+    const newEmail = document.getElementById('newEmail').value.trim();
+    const password = document.getElementById('emailPassword').value;
+    
+    if (!newEmail || !password) {
+        showNotification('Please fill in all fields', 'error');
+        return;
+    }
+    
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+        showNotification('Please enter a valid email address', 'error');
+        return;
+    }
+    
+    fetch('/api/settings/change-email', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.content || ''
+        },
+        body: JSON.stringify({
+            new_email: newEmail,
+            password: password
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Email updated successfully', 'success');
+            document.getElementById('newEmail').value = '';
+            document.getElementById('emailPassword').value = '';
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showNotification(data.error || 'Error updating email', 'error');
+        }
+    })
+    .catch(e => showNotification('Error: ' + e.message, 'error'));
+}
+
+function deleteAccount() {
+    if (!confirm('Are you sure? This will permanently delete your account and all associated data. This action cannot be undone.')) {
+        return;
+    }
+    
+    if (!confirm('Type "DELETE MY ACCOUNT" to confirm permanent deletion (this is the final warning):')) {
+        return;
+    }
+    
+    fetch('/api/settings/delete-account', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.content || ''
+        }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Account deleted. Redirecting...', 'success');
+            setTimeout(() => location.href = '/logout', 2000);
+        } else {
+            showNotification(data.error || 'Error deleting account', 'error');
+        }
+    })
+    .catch(e => showNotification('Error: ' + e.message, 'error'));
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `fixed bottom-4 right-4 px-4 py-3 rounded-lg text-white z-50 ${
+        type === 'success' ? 'bg-green-600' : 
+        type === 'error' ? 'bg-red-600' : 
+        'bg-blue-600'
+    }`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 3000);
+}
+</script>
+{% endblock %}

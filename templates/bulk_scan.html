@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk IP Scan{% endblock %}
+{% block page_title %}Bulk IP Scan{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    {% if not has_keys %}
+    <!-- API Keys Warning -->
+    <div class="glass rounded-2xl p-6 border border-yellow-500/50 bg-yellow-500/10">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-yellow-500/20 flex items-center justify-center">
+                <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <div class="flex-1">
+                <h3 class="font-semibold text-yellow-400">API Keys Required</h3>
+                <p class="text-sm text-gray-400">Please configure at least AbuseIPDB or OTX API key to start scanning.</p>
+            </div>
+            <a href="{{ url_for('main.api_keys') }}" class="px-4 py-2 rounded-xl bg-yellow-500 text-black font-semibold hover:bg-yellow-400 transition-all">
+                Configure Keys
+            </a>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Scan Input -->
+    <div class="glass rounded-2xl p-6">
+        <h3 class="text-lg font-semibold mb-4">Enter IP Addresses</h3>
+        <div class="space-y-4">
+            <textarea id="ipInput" 
+                class="w-full h-48 px-4 py-3 rounded-xl bg-cyber-darker border border-gray-700 focus:border-neon-teal focus:ring-1 focus:ring-neon-teal outline-none transition-all font-mono text-sm resize-none"
+                placeholder="Enter one IP address per line&#10;Example:&#10;8.8.8.8&#10;1.1.1.1&#10;192.168.1.1"
+                {% if not has_keys %}disabled{% endif %}></textarea>
+            
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-gray-400">
+                    <span id="ipCount">0</span> IP addresses entered
+                </p>
+                <div class="flex items-center gap-3">
+                    <button onclick="clearInput()" class="px-4 py-2 rounded-xl border border-gray-600 text-gray-400 hover:bg-white/5 transition-all">
+                        Clear
+                    </button>
+                    <button onclick="startScan()" id="scanBtn"
+                        class="px-6 py-2 rounded-xl bg-gradient-to-r from-neon-teal to-neon-purple text-white font-semibold hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        {% if not has_keys %}disabled{% endif %}>
+                        <span id="scanBtnText">Start Scan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Progress Section (Hidden by default) -->
+    <div id="progressSection" class="glass rounded-2xl p-6 hidden">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Scanning Progress</h3>
+            <span id="progressText" class="text-sm text-gray-400">0%</span>
+        </div>
+        <div class="w-full h-3 bg-cyber-darker rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-neon-teal to-neon-purple transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p id="progressStatus" class="text-sm text-gray-400 mt-2">Initializing scan...</p>
+    </div>
+    
+    <!-- Results Section (Hidden by default) -->
+    <div id="resultsSection" class="space-y-6 hidden">
+        <!-- Summary Stats (Clickable Filters) -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div class="glass rounded-xl p-4 text-center cursor-pointer hover:ring-2 hover:ring-neon-teal/50 transition-all stat-card" data-filter="all" onclick="filterResults('all')">
+                <p class="text-2xl font-bold text-neon-teal" id="statTotal">0</p>
+                <p class="text-sm text-gray-400">Total</p>
+            </div>
+            <div class="glass rounded-xl p-4 text-center cursor-pointer hover:ring-2 hover:ring-red-500/50 transition-all stat-card" data-filter="HIGH" onclick="filterResults('HIGH')">
+                <p class="text-2xl font-bold text-red-500" id="statHigh">0</p>
+                <p class="text-sm text-gray-400">High Risk</p>
+            </div>
+            <div class="glass rounded-xl p-4 text-center cursor-pointer hover:ring-2 hover:ring-yellow-500/50 transition-all stat-card" data-filter="MEDIUM" onclick="filterResults('MEDIUM')">
+                <p class="text-2xl font-bold text-yellow-500" id="statMedium">0</p>
+                <p class="text-sm text-gray-400">Medium</p>
+            </div>
+            <div class="glass rounded-xl p-4 text-center cursor-pointer hover:ring-2 hover:ring-green-500/50 transition-all stat-card" data-filter="LOW" onclick="filterResults('LOW')">
+                <p class="text-2xl font-bold text-green-500" id="statLow">0</p>
+                <p class="text-sm text-gray-400">Low Risk</p>
+            </div>
+            <div class="glass rounded-xl p-4 text-center cursor-pointer hover:ring-2 hover:ring-neon-purple/50 transition-all stat-card" data-filter="repeated" onclick="filterResults('repeated')">
+                <p class="text-2xl font-bold text-neon-purple" id="statRepeated">0</p>
+                <p class="text-sm text-gray-400">Repeated</p>
+            </div>
+        </div>
+        
+        <!-- Active Filter Indicator -->
+        <div id="filterIndicator" class="hidden flex items-center gap-2">
+            <span class="text-sm text-gray-400">Showing:</span>
+            <span id="filterLabel" class="px-3 py-1 rounded-full text-sm font-medium bg-neon-teal/20 text-neon-teal"></span>
+            <button onclick="filterResults('all')" class="text-gray-400 hover:text-white text-sm underline">Clear filter</button>
+        </div>
+        
+        <!-- Repeated IPs Section -->
+        <div id="repeatedSection" class="glass rounded-2xl p-6 hidden border border-neon-purple/50">
+            <h3 class="text-lg font-semibold mb-4 text-neon-purple flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                Repeated IPs Detected
+            </h3>
+            <div id="repeatedList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+        
+        <!-- Export Buttons -->
+        <div class="flex items-center gap-3">
+            <button onclick="exportResults('csv')" class="px-4 py-2 rounded-xl border border-gray-600 text-gray-300 hover:bg-white/5 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Export CSV
+            </button>
+            <button onclick="exportResults('json')" class="px-4 py-2 rounded-xl border border-gray-600 text-gray-300 hover:bg-white/5 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Export JSON
+            </button>
+        </div>
+        
+        <!-- Results Grid -->
+        <div id="resultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentBatchId = null;
+    let allResults = []; // Store all results for filtering
+    let currentFilter = 'all';
+    
+    // Count IPs
+    document.getElementById('ipInput').addEventListener('input', function() {
+        const lines = this.value.split('\n').filter(line => line.trim());
+        document.getElementById('ipCount').textContent = lines.length;
+    });
+    
+    function clearInput() {
+        document.getElementById('ipInput').value = '';
+        document.getElementById('ipCount').textContent = '0';
+    }
+    
+    // Country code to flag emoji converter
+    function getCountryFlag(countryCode) {
+        if (!countryCode || countryCode.length !== 2) return '';
+        const codePoints = countryCode
+            .toUpperCase()
+            .split('')
+            .map(char => 127397 + char.charCodeAt(0));
+        return String.fromCodePoint(...codePoints);
+    }
+    
+    // Get country display name
+    function getCountryDisplay(result) {
+        const flag = result.country_flag || getCountryFlag(result.country_code);
+        const code = result.country_code || '';
+        const name = result.country_name && result.country_name !== 'Unknown' ? result.country_name : '';
+        
+        if (flag && code) {
+            if (name) {
+                return `<span class="text-xl">${flag}</span> <span>${name} (${code})</span>`;
+            }
+            return `<span class="text-xl">${flag}</span> <span>${code}</span>`;
+        } else if (code) {
+            return `<span>${code}</span>`;
+        }
+        return '<span class="text-gray-500">Unknown</span>';
+    }
+    
+    async function startScan() {
+        const ipInput = document.getElementById('ipInput').value;
+        if (!ipInput.trim()) {
+            showToast('Please enter at least one IP address', 'warning');
+            return;
+        }
+        
+        const scanBtn = document.getElementById('scanBtn');
+        const scanBtnText = document.getElementById('scanBtnText');
+        const progressSection = document.getElementById('progressSection');
+        const resultsSection = document.getElementById('resultsSection');
+        
+        // Disable button and show progress
+        scanBtn.disabled = true;
+        scanBtnText.textContent = 'Scanning...';
+        progressSection.classList.remove('hidden');
+        resultsSection.classList.add('hidden');
+        
+        // Simulate progress
+        let progress = 0;
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const progressStatus = document.getElementById('progressStatus');
+        
+        const progressInterval = setInterval(() => {
+            if (progress < 90) {
+                progress += Math.random() * 10;
+                progressBar.style.width = progress + '%';
+                progressText.textContent = Math.round(progress) + '%';
+            }
+        }, 200);
+        
+        try {
+            progressStatus.textContent = 'Scanning IPs...';
+            
+            const response = await fetchWithCSRF('/api/scan/bulk', {
+                method: 'POST',
+                body: JSON.stringify({ ips: ipInput })
+            });
+            
+            const data = await response.json();
+            
+            clearInterval(progressInterval);
+            progressBar.style.width = '100%';
+            progressText.textContent = '100%';
+            progressStatus.textContent = 'Scan complete!';
+            
+            if (data.error) {
+                showToast(data.error, 'error');
+                return;
+            }
+            
+            // Store results globally for filtering
+            allResults = data.results;
+            
+            // Display results
+            displayResults(data);
+            showToast(`Scanned ${data.results.length} unique IPs`, 'success');
+            
+        } catch (error) {
+            clearInterval(progressInterval);
+            showToast('Scan failed: ' + error.message, 'error');
+            console.error(error);
+        } finally {
+            scanBtn.disabled = false;
+            scanBtnText.textContent = 'Start Scan';
+        }
+    }
+    
+    function displayResults(data) {
+        const resultsSection = document.getElementById('resultsSection');
+        const repeatedSection = document.getElementById('repeatedSection');
+        const repeatedList = document.getElementById('repeatedList');
+        
+        resultsSection.classList.remove('hidden');
+        
+        // Update stats
+        document.getElementById('statTotal').textContent = data.unique_ips;
+        document.getElementById('statHigh').textContent = data.high_count;
+        document.getElementById('statMedium').textContent = data.medium_count;
+        document.getElementById('statLow').textContent = data.low_count;
+        document.getElementById('statRepeated').textContent = Object.keys(data.repeated_ips).length;
+        
+        // Display repeated IPs
+        if (Object.keys(data.repeated_ips).length > 0) {
+            repeatedSection.classList.remove('hidden');
+            repeatedList.innerHTML = '';
+            
+            for (const [ip, count] of Object.entries(data.repeated_ips)) {
+                repeatedList.innerHTML += `
+                    <div class="px-4 py-2 rounded-lg bg-neon-purple/10 border border-neon-purple/30 flex items-center justify-between">
+                        <span class="font-mono">${ip}</span>
+                        <span class="text-neon-purple font-semibold">x${count}</span>
+                    </div>
+                `;
+            }
+        } else {
+            repeatedSection.classList.add('hidden');
+        }
+        
+        // Display result cards (filtered or all)
+        renderResultCards(data.results);
+        
+        // Show invalid IPs if any
+        if (data.invalid_ips && data.invalid_ips.length > 0) {
+            showToast(`${data.invalid_ips.length} invalid IPs were skipped`, 'warning');
+        }
+    }
+    
+    function renderResultCards(results) {
+        const resultsGrid = document.getElementById('resultsGrid');
+        resultsGrid.innerHTML = '';
+        
+        for (const result of results) {
+            const riskClass = getRiskClass(result.risk_level);
+            const repeatedClass = result.is_repeated ? 'repeated-ip' : '';
+            
+            resultsGrid.innerHTML += `
+                <div class="glass rounded-xl p-4 border ${riskClass} ${repeatedClass} result-card" data-risk="${result.risk_level}" data-repeated="${result.is_repeated}">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="font-mono text-lg">${result.ip}</span>
+                        ${result.is_repeated ? '<span class="px-2 py-0.5 rounded-full bg-neon-purple/20 text-neon-purple text-xs">Repeated</span>' : ''}
+                    </div>
+                    
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="px-2 py-1 rounded-lg text-xs font-semibold ${getRiskBadgeClass(result.risk_level)}">
+                            ${result.risk_level}
+                        </span>
+                        <span class="text-sm text-gray-400">Score: ${result.risk_score}%</span>
+                    </div>
+                    
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center gap-2">
+                            ${getCountryDisplay(result)}
+                        </div>
+                        
+                        ${result.isp ? `
+                        <div class="text-gray-400">ISP: ${result.isp}</div>
+                        ` : ''}
+                        
+                        ${result.vt_malicious > 0 || result.vt_suspicious > 0 ? `
+                        <div class="mt-2 pt-2 border-t border-gray-700/50">
+                            <p class="text-xs text-gray-500 mb-1">VirusTotal</p>
+                            <div class="flex gap-2 text-xs">
+                                <span class="text-red-400">${result.vt_malicious} malicious</span>
+                                <span class="text-yellow-400">${result.vt_suspicious} suspicious</span>
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        <div class="text-xs text-gray-500 mt-2">Source: ${result.source}</div>
+                    </div>
+                </div>
+            `;
+        }
+    }
+    
+    function filterResults(filter) {
+        currentFilter = filter;
+        
+        // Update active state on stat cards
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.classList.remove('ring-2', 'ring-neon-teal', 'ring-red-500', 'ring-yellow-500', 'ring-green-500', 'ring-neon-purple');
+            if (card.dataset.filter === filter) {
+                const colors = {
+                    'all': 'ring-neon-teal',
+                    'HIGH': 'ring-red-500',
+                    'MEDIUM': 'ring-yellow-500',
+                    'LOW': 'ring-green-500',
+                    'repeated': 'ring-neon-purple'
+                };
+                card.classList.add('ring-2', colors[filter] || 'ring-neon-teal');
+            }
+        });
+        
+        // Show/hide filter indicator
+        const filterIndicator = document.getElementById('filterIndicator');
+        const filterLabel = document.getElementById('filterLabel');
+        
+        if (filter === 'all') {
+            filterIndicator.classList.add('hidden');
+            renderResultCards(allResults);
+        } else {
+            filterIndicator.classList.remove('hidden');
+            const labels = {
+                'HIGH': 'High Risk',
+                'MEDIUM': 'Medium Risk',
+                'LOW': 'Low Risk',
+                'repeated': 'Repeated IPs'
+            };
+            filterLabel.textContent = labels[filter] || filter;
+            
+            // Filter results
+            let filtered;
+            if (filter === 'repeated') {
+                filtered = allResults.filter(r => r.is_repeated);
+            } else {
+                filtered = allResults.filter(r => r.risk_level === filter);
+            }
+            renderResultCards(filtered);
+        }
+    }
+    
+    function getRiskClass(level) {
+        const classes = {
+            'HIGH': 'border-red-500/50',
+            'MEDIUM': 'border-yellow-500/50',
+            'LOW': 'border-green-500/50',
+            'UNKNOWN': 'border-gray-500/50'
+        };
+        return classes[level] || classes['UNKNOWN'];
+    }
+    
+    function getRiskBadgeClass(level) {
+        const classes = {
+            'HIGH': 'bg-red-500/20 text-red-400',
+            'MEDIUM': 'bg-yellow-500/20 text-yellow-400',
+            'LOW': 'bg-green-500/20 text-green-400',
+            'UNKNOWN': 'bg-gray-500/20 text-gray-400'
+        };
+        return classes[level] || classes['UNKNOWN'];
+    }
+    
+    function exportResults(format) {
+        window.location.href = `/api/scan/export/${format}`;
+    }
+</script>
+{% endblock %}

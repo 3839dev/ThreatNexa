@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ThreatNexa{% endblock %} | Premium Security Platform</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+    <link rel="shortcut icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            dark: '#0a0e17',
+                            darker: '#060910',
+                            card: '#111827',
+                            border: '#1f2937',
+                        },
+                        neon: {
+                            teal: '#14f4c9',
+                            purple: '#a855f7',
+                            blue: '#3b82f6',
+                            pink: '#ec4899',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Neon glow effects */
+        .neon-glow-teal { box-shadow: 0 0 20px rgba(20, 244, 201, 0.3); }
+        .neon-glow-purple { box-shadow: 0 0 20px rgba(168, 85, 247, 0.3); }
+        .neon-glow-blue { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+        .neon-glow-red { box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #14f4c9 0%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Gradient border */
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(135deg, rgba(20, 244, 201, 0.2), rgba(168, 85, 247, 0.2));
+        }
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, #14f4c9, #a855f7);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        
+        /* Animated background */
+        .cyber-bg {
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(20, 244, 201, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 50%, rgba(168, 85, 247, 0.05) 0%, transparent 50%),
+                linear-gradient(180deg, #0a0e17 0%, #060910 100%);
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        
+        /* Sidebar */
+        .sidebar { transition: width 0.3s ease; }
+        .sidebar.collapsed { width: 80px; }
+        .sidebar.collapsed .nav-text { display: none; }
+        .sidebar.collapsed .nav-item { justify-content: center; }
+        
+        /* Loading skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.5s infinite;
+        }
+        @keyframes skeleton-loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        /* Toast animations */
+        .toast-enter { animation: slideIn 0.3s ease; }
+        .toast-exit { animation: slideOut 0.3s ease; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        
+        /* Pulse animation for alerts */
+        .pulse-alert {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Risk level colors */
+        .risk-high { color: #ef4444; }
+        .risk-medium { color: #eab308; }
+        .risk-low { color: #22c55e; }
+        .risk-unknown { color: #6b7280; }
+        
+        .risk-bg-high { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; }
+        .risk-bg-medium { background: rgba(234, 179, 8, 0.2); border-color: #eab308; }
+        .risk-bg-low { background: rgba(34, 197, 94, 0.2); border-color: #22c55e; }
+        .risk-bg-unknown { background: rgba(107, 114, 128, 0.2); border-color: #6b7280; }
+        
+        /* Repeated IP highlight */
+        .repeated-ip {
+            border: 2px solid #a855f7;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+        }
+        
+        /* Loading Overlay */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10, 14, 23, 0.98) 0%, rgba(6, 9, 16, 0.98) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: none;
+        }
+        
+        #loading-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity 0.2s ease;
+        }
+        
+        /* Spinner Animation */
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(20, 244, 201, 0.2);
+            border-top: 3px solid #14f4c9;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Pulse effect for text */
+        .pulse-text {
+            animation: pulse-fade 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-fade {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        /* Page fade in animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        body.page-loaded {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        /* Smooth transitions */
+        main {
+            transition: opacity 0.3s ease;
+        }
+        
+        .nav-item {
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="cyber-bg min-h-screen text-gray-100">
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="text-center">
+            <div class="spinner mx-auto mb-6"></div>
+            <p class="text-neon-teal text-lg font-semibold pulse-text">ThreatNexa</p>
+            <p class="text-gray-400 text-sm mt-2">Loading...</p>
+        </div>
+    </div>
+    
+    {% if current_user.is_authenticated and current_user.is_approved %}
+    <!-- Main Layout with Sidebar -->
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar w-64 fixed left-0 top-0 h-full glass z-50 flex flex-col">
+            <!-- Logo -->
+            <div class="p-6 border-b border-gray-700/50">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-teal to-neon-purple flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <span class="nav-text font-bold text-xl gradient-text">ThreatNexa</span>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                <a href="{{ url_for('main.dashboard') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all {% if request.endpoint == 'main.dashboard' %}bg-gradient-to-r from-neon-teal/20 to-neon-purple/20 border border-neon-teal/30{% endif %}">
+                    <svg class="w-5 h-5 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    </svg>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                
+                <a href="{{ url_for('main.bulk_scan') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all {% if request.endpoint == 'main.bulk_scan' %}bg-gradient-to-r from-neon-teal/20 to-neon-purple/20 border border-neon-teal/30{% endif %}">
+                    <svg class="w-5 h-5 text-neon-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <span class="nav-text">Bulk IP Scan</span>
+                </a>
+                
+                <a href="{{ url_for('main.hash_checker') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all {% if request.endpoint == 'main.hash_checker' %}bg-gradient-to-r from-neon-teal/20 to-neon-purple/20 border border-neon-teal/30{% endif %}">
+                    <svg class="w-5 h-5 text-neon-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span class="nav-text">Hash Checker</span>
+                </a>
+                
+                <a href="{{ url_for('main.scan_history') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all {% if request.endpoint == 'main.scan_history' %}bg-gradient-to-r from-neon-teal/20 to-neon-purple/20 border border-neon-teal/30{% endif %}">
+                    <svg class="w-5 h-5 text-neon-pink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="nav-text">Scan History</span>
+                </a>
+                
+                <a href="{{ url_for('main.scan_history') }}#compare" onclick="showCompareTab()" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all">
+                    <svg class="w-5 h-5 text-neon-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    </svg>
+                    <span class="nav-text">Compare IPs</span>
+                </a>
+                
+                <a href="{{ url_for('main.api_keys') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all {% if request.endpoint == 'main.api_keys' %}bg-gradient-to-r from-neon-teal/20 to-neon-purple/20 border border-neon-teal/30{% endif %}">
+                    <svg class="w-5 h-5 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                    </svg>
+                    <span class="nav-text">API Keys</span>
+                </a>
+                
+                {% if current_user.is_admin() %}
+                <div class="pt-4 mt-4 border-t border-gray-700/50">
+                    <p class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 nav-text">Admin</p>
+                    <a href="{{ url_for('main.admin_panel') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all {% if request.endpoint == 'main.admin_panel' %}bg-gradient-to-r from-neon-teal/20 to-neon-purple/20 border border-neon-teal/30{% endif %}">
+                        <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span class="nav-text">Admin Panel</span>
+                    </a>
+                </div>
+                {% endif %}
+                
+                {% if current_user.is_main_admin() %}
+                <div class="pt-4 mt-4 border-t border-gray-700/50">
+                    <p class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 nav-text">Main Admin</p>
+                    <a href="{{ url_for('main.main_admin_panel') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all {% if request.endpoint == 'main.main_admin_panel' %}bg-gradient-to-r from-neon-purple/20 to-neon-teal/20 border border-neon-purple/30{% endif %}">
+                        <svg class="w-5 h-5 text-neon-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                        </svg>
+                        <span class="nav-text">Main Admin</span>
+                    </a>
+                </div>
+                {% endif %}
+                
+                {% if current_user.is_super_admin() %}
+                <a href="{{ url_for('main.super_admin_panel') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all {% if request.endpoint == 'main.super_admin_panel' %}bg-gradient-to-r from-red-500/20 to-orange-500/20 border border-red-500/30{% endif %}">
+                    <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <span class="nav-text">Super Admin</span>
+                    {% if security_alerts is defined and security_alerts > 0 %}
+                    <span class="nav-text ml-auto bg-red-500 text-white text-xs px-2 py-0.5 rounded-full pulse-alert">{{ security_alerts }}</span>
+                    {% endif %}
+                </a>
+                {% endif %}
+                
+                <!-- About ThreatNexa -->
+                <a href="{{ url_for('main.about') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all {% if request.endpoint == 'main.about' %}bg-gradient-to-r from-neon-teal/20 to-neon-purple/20 border border-neon-teal/30{% endif %}">
+                    <svg class="w-5 h-5 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="nav-text">About ThreatNexa</span>
+                </a>
+                
+                <!-- Settings -->
+                <a href="{{ url_for('main.settings') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all {% if request.endpoint == 'main.settings' %}bg-gradient-to-r from-neon-teal/20 to-neon-purple/20 border border-neon-teal/30{% endif %}">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </nav>
+            
+            <!-- User section -->
+            <div class="p-4 border-t border-gray-700/50">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-neon-teal to-neon-purple flex items-center justify-center text-white font-bold">
+                        {{ current_user.username[0].upper() }}
+                    </div>
+                    <div class="nav-text flex-1 min-w-0">
+                        <p class="font-medium truncate">{{ current_user.username }}</p>
+                        <p class="text-xs text-gray-400">{{ current_user.role }}</p>
+                    </div>
+                    <a href="{{ url_for('main.logout') }}" class="p-2 hover:bg-white/5 rounded-lg transition-colors" title="Logout">
+                        <svg class="w-5 h-5 text-gray-400 hover:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 min-h-screen">
+            <!-- Top Bar -->
+            <header class="glass sticky top-0 z-40 px-6 py-4 flex items-center justify-between border-b border-gray-700/50">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleSidebar()" class="p-2 hover:bg-white/5 rounded-lg transition-colors lg:hidden">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                    <h1 class="text-xl font-semibold">{% block page_title %}Dashboard{% endblock %}</h1>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-gray-400" id="current-time"></span>
+                </div>
+            </header>
+            
+            <!-- Page Content -->
+            <div class="p-6">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="mb-4 p-4 rounded-xl glass border {% if category == 'danger' %}border-red-500/50 bg-red-500/10{% elif category == 'success' %}border-green-500/50 bg-green-500/10{% elif category == 'warning' %}border-yellow-500/50 bg-yellow-500/10{% else %}border-blue-500/50 bg-blue-500/10{% endif %}">
+                            <p class="{% if category == 'danger' %}text-red-400{% elif category == 'success' %}text-green-400{% elif category == 'warning' %}text-yellow-400{% else %}text-blue-400{% endif %}">{{ message }}</p>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                {% block content %}{% endblock %}
+                
+                <!-- Footer -->
+                <div class="mt-12 pt-8 border-t border-gray-700 text-center text-sm text-gray-500">
+                    <p>ThreatNexa - Premium SOC Dashboard</p>
+                    <p class="mt-2">Developed by <span class="text-neon-teal font-semibold">Taksh Borad</span></p>
+                </div>
+            </div>
+        </main>
+    </div>
+    {% else %}
+    <!-- Content without sidebar (login/signup pages) -->
+    <div class="min-h-screen">
+        {% block auth_content %}{% endblock %}
+    </div>
+    {% endif %}
+    
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+    
+    <!-- Global Scripts -->
+    <script>
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            const timeEl = document.getElementById('current-time');
+            if (timeEl) {
+                timeEl.textContent = now.toLocaleString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+        
+        // Toggle sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+            const main = document.querySelector('main');
+            main.classList.toggle('ml-64');
+            main.classList.toggle('ml-20');
+        }
+        
+        // Toast notifications
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'border-green-500 bg-green-500/10',
+                error: 'border-red-500 bg-red-500/10',
+                warning: 'border-yellow-500 bg-yellow-500/10',
+                info: 'border-blue-500 bg-blue-500/10'
+            };
+            
+            toast.className = `glass p-4 rounded-xl border ${colors[type]} toast-enter min-w-[300px]`;
+            toast.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <span class="flex-1">${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-gray-400 hover:text-white">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+        
+        // CSRF token for AJAX requests
+        const csrfToken = '{{ csrf_token() }}';
+        
+        // Loading Overlay Management - Optimized to prevent flicker
+        const loadingOverlay = document.getElementById('loading-overlay');
+        let loadingTimeout = null;
+        let isNavigating = false;
+        let lastNavTime = 0;
+        
+        function showLoadingOverlay() {
+            // Only show if not already showing and enough time has passed since last navigation
+            if (isNavigating || Date.now() - lastNavTime < 50) return;
+            
+            isNavigating = true;
+            lastNavTime = Date.now();
+            
+            // Use requestAnimationFrame for smooth rendering
+            requestAnimationFrame(() => {
+                loadingTimeout = setTimeout(() => {
+                    if (isNavigating) {
+                        loadingOverlay.classList.add('show');
+                    }
+                }, 150); // Show after 150ms for fast connections
+            });
+        }
+        
+        function hideLoadingOverlay() {
+            isNavigating = false;
+            
+            if (loadingTimeout) {
+                clearTimeout(loadingTimeout);
+                loadingTimeout = null;
+            }
+            
+            requestAnimationFrame(() => {
+                loadingOverlay.classList.remove('show');
+            });
+        }
+        
+        // Hide on page load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', hideLoadingOverlay);
+        } else {
+            hideLoadingOverlay();
+        }
+        
+        window.addEventListener('load', hideLoadingOverlay);
+        
+        // Prevent flicker on rapid navigation
+        let clickCount = 0;
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a');
+            if (link && link.href && !link.target && 
+                !link.href.includes('#') && 
+                !link.href.includes('javascript:') && 
+                !link.onclick &&
+                link.hostname === window.location.hostname &&
+                !link.classList.contains('no-loading')) {
+                
+                clickCount++;
+                const currentClick = clickCount;
+                
+                // Debounce - if another click happens within 100ms, use that instead
+                setTimeout(() => {
+                    if (currentClick === clickCount) {
+                        showLoadingOverlay();
+                    }
+                }, 50);
+                
+                e.preventDefault();
+                setTimeout(() => {
+                    window.location.href = link.href;
+                }, 50);
+            }
+        });
+        
+        // Hide on page navigation complete
+        window.addEventListener('pageshow', hideLoadingOverlay);
+        
+        // Show on page unload
+        window.addEventListener('beforeunload', () => {
+            isNavigating = true;
+            loadingOverlay.classList.add('show');
+        });
+        
+        // Fetch with CSRF
+        async function fetchWithCSRF(url, options = {}) {
+            const defaultOptions = {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                }
+            };
+            
+            const mergedOptions = {
+                ...defaultOptions,
+                ...options,
+                headers: {
+                    ...defaultOptions.headers,
+                    ...options.headers
+                }
+            };
+            
+            const response = await fetch(url, mergedOptions);
+            return response;
+        }
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

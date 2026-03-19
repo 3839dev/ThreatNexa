@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}Hash Checker{% endblock %}
+{% block page_title %}File Hash Checker{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Input Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- File Upload -->
+        <div class="glass rounded-2xl p-6">
+            <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                </svg>
+                Upload File
+            </h3>
+            
+            <div id="dropZone" class="border-2 border-dashed border-gray-600 rounded-xl p-8 text-center hover:border-neon-teal transition-all cursor-pointer">
+                <input type="file" id="fileInput" class="hidden">
+                <svg class="w-12 h-12 mx-auto mb-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <p class="text-gray-400">Drag & drop a file here or click to browse</p>
+                <p class="text-sm text-gray-500 mt-2" id="fileName">No file selected</p>
+            </div>
+            
+            <button onclick="calculateFileHash()" id="calcFileBtn"
+                class="w-full mt-4 py-3 rounded-xl bg-gradient-to-r from-neon-teal to-neon-purple text-white font-semibold hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                Calculate Hashes
+            </button>
+        </div>
+        
+        <!-- Hash Input -->
+        <div class="glass rounded-2xl p-6">
+            <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-neon-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                </svg>
+                Paste Hash
+            </h3>
+            
+            <textarea id="hashInput" 
+                class="w-full h-32 px-4 py-3 rounded-xl bg-cyber-darker border border-gray-700 focus:border-neon-purple focus:ring-1 focus:ring-neon-purple outline-none transition-all font-mono text-sm resize-none"
+                placeholder="Paste a hash (MD5, SHA1, SHA256, or SHA512)"></textarea>
+            
+            <button onclick="checkHash()"
+                class="w-full mt-4 py-3 rounded-xl bg-gradient-to-r from-neon-purple to-neon-pink text-white font-semibold hover:opacity-90 transition-all">
+                Check Hash
+            </button>
+        </div>
+    </div>
+    
+    <!-- Results Section -->
+    <div id="resultsSection" class="glass rounded-2xl p-6 hidden">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Hash Results</h3>
+            <div id="seenBefore" class="hidden px-3 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-sm font-medium">
+                Seen Before
+            </div>
+        </div>
+        
+        <div id="fileInfo" class="mb-4 hidden">
+            <div class="flex items-center gap-3 text-gray-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span id="resultFileName"></span>
+                <span class="text-gray-500">|</span>
+                <span id="resultFileSize"></span>
+            </div>
+        </div>
+        
+        <div class="space-y-3">
+            <!-- MD5 -->
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-cyber-darker" id="md5Row">
+                <span class="w-16 text-sm font-semibold text-gray-400">MD5</span>
+                <code id="md5Hash" class="flex-1 font-mono text-sm break-all">-</code>
+                <button onclick="copyHash('md5Hash')" class="p-2 hover:bg-white/5 rounded-lg transition-colors" title="Copy">
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- SHA1 -->
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-cyber-darker" id="sha1Row">
+                <span class="w-16 text-sm font-semibold text-gray-400">SHA1</span>
+                <code id="sha1Hash" class="flex-1 font-mono text-sm break-all">-</code>
+                <button onclick="copyHash('sha1Hash')" class="p-2 hover:bg-white/5 rounded-lg transition-colors" title="Copy">
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- SHA256 -->
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-cyber-darker" id="sha256Row">
+                <span class="w-16 text-sm font-semibold text-gray-400">SHA256</span>
+                <code id="sha256Hash" class="flex-1 font-mono text-sm break-all">-</code>
+                <button onclick="copyHash('sha256Hash')" class="p-2 hover:bg-white/5 rounded-lg transition-colors" title="Copy">
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- SHA512 -->
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-cyber-darker" id="sha512Row">
+                <span class="w-16 text-sm font-semibold text-gray-400">SHA512</span>
+                <code id="sha512Hash" class="flex-1 font-mono text-xs break-all">-</code>
+                <button onclick="copyHash('sha512Hash')" class="p-2 hover:bg-white/5 rounded-lg transition-colors" title="Copy">
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Hash Scans -->
+    <div class="glass rounded-2xl p-6">
+        <h3 class="text-lg font-semibold mb-4">Recent Hash Scans</h3>
+        
+        {% if recent_hashes %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="text-left text-gray-400 text-sm border-b border-gray-700">
+                        <th class="pb-3 font-medium">Filename</th>
+                        <th class="pb-3 font-medium">SHA256</th>
+                        <th class="pb-3 font-medium">Status</th>
+                        <th class="pb-3 font-medium">Scanned</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-700/50">
+                    {% for hash in recent_hashes %}
+                    <tr class="hover:bg-white/5 transition-colors">
+                        <td class="py-3">{{ hash.filename or 'N/A' }}</td>
+                        <td class="py-3 font-mono text-xs">{{ hash.sha256[:32] }}...</td>
+                        <td class="py-3">
+                            {% if hash.seen_before %}
+                            <span class="px-2 py-1 rounded-lg text-xs bg-yellow-500/20 text-yellow-400">Seen Before</span>
+                            {% else %}
+                            <span class="px-2 py-1 rounded-lg text-xs bg-green-500/20 text-green-400">New</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 text-gray-400 text-sm">{{ hash.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-8 text-gray-400">
+            <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <p>No hash scans yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let selectedFile = null;
+    
+    // Drag and drop
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    
+    dropZone.addEventListener('click', () => fileInput.click());
+    
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-neon-teal');
+    });
+    
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-neon-teal');
+    });
+    
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-neon-teal');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFile(files[0]);
+        }
+    });
+    
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFile(e.target.files[0]);
+        }
+    });
+    
+    function handleFile(file) {
+        selectedFile = file;
+        document.getElementById('fileName').textContent = `${file.name} (${formatBytes(file.size)})`;
+        document.getElementById('calcFileBtn').disabled = false;
+    }
+    
+    function formatBytes(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+    
+    async function calculateFileHash() {
+        if (!selectedFile) return;
+        
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+        
+        try {
+            const response = await fetch('/api/hash/check', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken
+                },
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (data.error) {
+                showToast(data.error, 'error');
+                return;
+            }
+            
+            displayResults(data);
+            showToast('Hash calculated successfully', 'success');
+            
+        } catch (error) {
+            showToast('Failed to calculate hash', 'error');
+            console.error(error);
+        }
+    }
+    
+    async function checkHash() {
+        const hashInput = document.getElementById('hashInput').value.trim();
+        if (!hashInput) {
+            showToast('Please enter a hash', 'warning');
+            return;
+        }
+        
+        try {
+            const response = await fetchWithCSRF('/api/hash/check', {
+                method: 'POST',
+                body: JSON.stringify({ hash: hashInput })
+            });
+            
+            const data = await response.json();
+            
+            if (data.error) {
+                showToast(data.error, 'error');
+                return;
+            }
+            
+            displayResults(data);
+            showToast(`Hash identified as ${data.hash_type}`, 'success');
+            
+        } catch (error) {
+            showToast('Failed to check hash', 'error');
+            console.error(error);
+        }
+    }
+    
+    function displayResults(data) {
+        const resultsSection = document.getElementById('resultsSection');
+        const seenBefore = document.getElementById('seenBefore');
+        const fileInfo = document.getElementById('fileInfo');
+        
+        resultsSection.classList.remove('hidden');
+        
+        // Show seen before badge
+        if (data.seen_before) {
+            seenBefore.classList.remove('hidden');
+        } else {
+            seenBefore.classList.add('hidden');
+        }
+        
+        // Show file info
+        if (data.filename) {
+            fileInfo.classList.remove('hidden');
+            document.getElementById('resultFileName').textContent = data.filename;
+            document.getElementById('resultFileSize').textContent = formatBytes(data.size);
+        } else {
+            fileInfo.classList.add('hidden');
+        }
+        
+        // Display hashes
+        document.getElementById('md5Hash').textContent = data.md5 || '-';
+        document.getElementById('sha1Hash').textContent = data.sha1 || '-';
+        document.getElementById('sha256Hash').textContent = data.sha256 || '-';
+        document.getElementById('sha512Hash').textContent = data.sha512 || '-';
+        
+        // Highlight identified hash type
+        ['md5', 'sha1', 'sha256', 'sha512'].forEach(type => {
+            document.getElementById(type + 'Row').classList.remove('border', 'border-neon-teal');
+        });
+        
+        if (data.hash_type && data.hash_type !== 'unknown') {
+            const row = document.getElementById(data.hash_type.toLowerCase() + 'Row');
+            if (row) {
+                row.classList.add('border', 'border-neon-teal');
+            }
+        }
+    }
+    
+    function copyHash(elementId) {
+        const hash = document.getElementById(elementId).textContent;
+        if (hash && hash !== '-') {
+            navigator.clipboard.writeText(hash);
+            showToast('Hash copied to clipboard', 'success');
+        }
+    }
+</script>
+{% endblock %}

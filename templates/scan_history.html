@@ -1,0 +1,642 @@
+{% extends "base.html" %}
+
+{% block title %}Scan History{% endblock %}
+{% block page_title %}Scan History{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Tabs and Clear Button -->
+    <div class="flex items-center justify-between border-b border-gray-700 pb-3">
+        <div class="flex gap-4">
+            <button onclick="showTab('ip')" id="tab-ip" class="px-4 py-3 text-sm font-medium border-b-2 border-neon-teal text-neon-teal transition-all">
+                IP Scans
+            </button>
+            <button onclick="showTab('hash')" id="tab-hash" class="px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-white transition-all">
+                Hash Scans
+            </button>
+            <button onclick="showTab('compare')" id="tab-compare" class="px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-white transition-all">
+                Compare IPs
+            </button>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="clearIPHistory()" id="btn-clear-ip" class="px-4 py-2 rounded-lg bg-red-500/20 text-red-400 text-sm font-medium hover:bg-red-500/30 transition-all">
+                Clear IP History
+            </button>
+            <button onclick="clearHashHistory()" id="btn-clear-hash" class="px-4 py-2 rounded-lg bg-red-500/20 text-red-400 text-sm font-medium hover:bg-red-500/30 transition-all hidden">
+                Clear Hash History
+            </button>
+            <button onclick="clearAllHistory()" class="px-4 py-2 rounded-lg bg-red-600/20 text-red-500 text-sm font-medium hover:bg-red-600/30 transition-all" title="Clear all scan history">
+                Clear All
+            </button>
+        </div>
+    </div>
+    
+    <!-- IP Comparison Tab -->
+    <div id="content-compare" class="hidden space-y-4">
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                <svg class="w-5 h-5 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Compare IP Scan Results
+            </h3>
+            
+            <!-- Comparison Mode Tabs -->
+            <div class="flex gap-2 mb-6 border-b border-gray-700">
+                <button onclick="setCompareMode('batch')" id="mode-batch" class="px-4 py-3 text-sm font-medium border-b-2 border-neon-teal text-neon-teal transition-all">
+                    Compare Batches
+                </button>
+                <button onclick="setCompareMode('manual')" id="mode-manual" class="px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-white transition-all">
+                    Manual Compare
+                </button>
+            </div>
+            
+            <!-- Batch Comparison Mode -->
+            <div id="batch-compare-mode" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">First Scan Batch</label>
+                        <select id="batch1" class="w-full px-4 py-2 bg-gray-900 border border-gray-600 rounded-lg text-white focus:border-neon-teal outline-none transition">
+                            <option value="">Select a batch...</option>
+                            {% for scan in ip_scans.items %}
+                            <option value="{{ scan.scan_batch_id }}">{{ scan.scan_batch_id }} - {{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Second Scan Batch</label>
+                        <select id="batch2" class="w-full px-4 py-2 bg-gray-900 border border-gray-600 rounded-lg text-white focus:border-neon-teal outline-none transition">
+                            <option value="">Select a batch...</option>
+                            {% for scan in ip_scans.items %}
+                            <option value="{{ scan.scan_batch_id }}">{{ scan.scan_batch_id }} - {{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <button onclick="compareScans()" class="w-full px-4 py-2 rounded-lg bg-neon-teal/20 text-neon-teal hover:bg-neon-teal/30 transition-all font-medium">
+                    Compare Batches
+                </button>
+            </div>
+            
+            <!-- Manual Comparison Mode -->
+            <div id="manual-compare-mode" class="hidden space-y-4">
+                <p class="text-sm text-gray-400 mb-4">Enter IP addresses or paste comma-separated IPs to compare across both sides</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Left Side IPs</label>
+                        <textarea id="manual-left-ips" placeholder="192.168.1.1&#10;10.0.0.1&#10;Or paste comma-separated: 192.168.1.1, 10.0.0.1" 
+                            class="w-full px-4 py-3 bg-gray-900 border border-gray-600 rounded-lg text-white focus:border-neon-teal outline-none transition resize-vertical"
+                            rows="6"></textarea>
+                        <p class="text-xs text-gray-500 mt-1">One IP per line or comma-separated</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Right Side IPs</label>
+                        <textarea id="manual-right-ips" placeholder="192.168.1.2&#10;10.0.0.2&#10;Or paste comma-separated: 192.168.1.2, 10.0.0.2" 
+                            class="w-full px-4 py-3 bg-gray-900 border border-gray-600 rounded-lg text-white focus:border-neon-teal outline-none transition resize-vertical"
+                            rows="6"></textarea>
+                        <p class="text-xs text-gray-500 mt-1">One IP per line or comma-separated</p>
+                    </div>
+                </div>
+                
+                <button onclick="compareManualIPs()" class="w-full px-4 py-2 rounded-lg bg-neon-purple/20 text-neon-purple hover:bg-neon-purple/30 transition-all font-medium">
+                    Find Duplicate IPs
+                </button>
+            </div>
+            
+            <div id="comparison-results" class="hidden mt-6 space-y-4"></div>
+        </div>
+    </div>
+    
+    <!-- IP Scans Tab -->
+    <div id="content-ip" class="space-y-4">
+        {% if ip_scans.items %}
+        <div class="glass rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left text-gray-400 text-sm bg-cyber-darker">
+                            <th class="px-6 py-4 font-medium">IP Address</th>
+                            <th class="px-6 py-4 font-medium">Risk</th>
+                            <th class="px-6 py-4 font-medium">Score</th>
+                            <th class="px-6 py-4 font-medium">Country</th>
+                            <th class="px-6 py-4 font-medium">Domain</th>
+                            <th class="px-6 py-4 font-medium">ISP</th>
+                            <th class="px-6 py-4 font-medium">Source</th>
+                            <th class="px-6 py-4 font-medium">Scanned</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-700/50">
+                        {% for scan in ip_scans.items %}
+                        <tr class="hover:bg-white/5 transition-colors {% if scan.is_repeated %}bg-neon-purple/5{% endif %}">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono">{{ scan.ip_address }}</span>
+                                    {% if scan.is_repeated %}
+                                    <span class="px-1.5 py-0.5 rounded text-xs bg-neon-purple/20 text-neon-purple">Repeated</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-1 rounded-lg text-xs font-medium 
+                                    {% if scan.risk_level == 'HIGH' %}bg-red-500/20 text-red-400
+                                    {% elif scan.risk_level == 'MEDIUM' %}bg-yellow-500/20 text-yellow-400
+                                    {% elif scan.risk_level == 'LOW' %}bg-green-500/20 text-green-400
+                                    {% else %}bg-gray-500/20 text-gray-400{% endif %}">
+                                    {{ scan.risk_level }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">{{ scan.risk_score }}%</td>
+                            <td class="px-6 py-4">
+                                {% if scan.country_code %}
+                                {{ scan.country_name }} ({{ scan.country_code }})
+                                {% else %}
+                                <span class="text-gray-500">Unknown</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-400">
+                                {% if scan.domain %}
+                                <span class="font-mono text-xs">{{ scan.domain }}</span>
+                                {% else %}
+                                <span class="text-gray-600">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-400">{{ scan.isp or '-' }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-400">{{ scan.source }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-400">{{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Pagination -->
+        {% if ip_scans.pages > 1 %}
+        <div class="flex items-center justify-center gap-2">
+            {% if ip_scans.has_prev %}
+            <a href="?page={{ ip_scans.prev_num }}" class="px-4 py-2 rounded-xl border border-gray-600 text-gray-300 hover:bg-white/5 transition-all">
+                Previous
+            </a>
+            {% endif %}
+            
+            <span class="px-4 py-2 text-gray-400">
+                Page {{ ip_scans.page }} of {{ ip_scans.pages }}
+            </span>
+            
+            {% if ip_scans.has_next %}
+            <a href="?page={{ ip_scans.next_num }}" class="px-4 py-2 rounded-xl border border-gray-600 text-gray-300 hover:bg-white/5 transition-all">
+                Next
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="glass rounded-2xl p-12 text-center">
+            <svg class="w-16 h-16 mx-auto mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <h3 class="text-lg font-semibold mb-2">No IP Scans Yet</h3>
+            <p class="text-gray-400 mb-4">Start scanning IPs to see your history here.</p>
+            <a href="{{ url_for('main.bulk_scan') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-neon-teal to-neon-purple text-white font-semibold hover:opacity-90 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                Start Bulk Scan
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Hash Scans Tab -->
+    <div id="content-hash" class="hidden space-y-4">
+        {% if hash_scans %}
+        <div class="glass rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left text-gray-400 text-sm bg-cyber-darker">
+                            <th class="px-6 py-4 font-medium">Filename</th>
+                            <th class="px-6 py-4 font-medium">MD5</th>
+                            <th class="px-6 py-4 font-medium">SHA256</th>
+                            <th class="px-6 py-4 font-medium">Size</th>
+                            <th class="px-6 py-4 font-medium">Status</th>
+                            <th class="px-6 py-4 font-medium">Scanned</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-700/50">
+                        {% for hash in hash_scans %}
+                        <tr class="hover:bg-white/5 transition-colors">
+                            <td class="px-6 py-4">{{ hash.filename or 'N/A' }}</td>
+                            <td class="px-6 py-4 font-mono text-xs">{{ hash.md5[:16] if hash.md5 else '-' }}...</td>
+                            <td class="px-6 py-4 font-mono text-xs">{{ hash.sha256[:16] if hash.sha256 else '-' }}...</td>
+                            <td class="px-6 py-4 text-sm text-gray-400">
+                                {% if hash.file_size %}
+                                {{ (hash.file_size / 1024)|round(2) }} KB
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if hash.seen_before %}
+                                <span class="px-2 py-1 rounded-lg text-xs bg-yellow-500/20 text-yellow-400">Seen Before</span>
+                                {% else %}
+                                <span class="px-2 py-1 rounded-lg text-xs bg-green-500/20 text-green-400">New</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-400">{{ hash.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="glass rounded-2xl p-12 text-center">
+            <svg class="w-16 h-16 mx-auto mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <h3 class="text-lg font-semibold mb-2">No Hash Scans Yet</h3>
+            <p class="text-gray-400 mb-4">Check file hashes to see your history here.</p>
+            <a href="{{ url_for('main.hash_checker') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-neon-purple to-neon-pink text-white font-semibold hover:opacity-90 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Check Hashes
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function showTab(tab) {
+        // Update tab buttons
+        document.querySelectorAll('[id^="tab-"]').forEach(btn => {
+            btn.classList.remove('border-neon-teal', 'text-neon-teal');
+            btn.classList.add('border-transparent', 'text-gray-400');
+        });
+        document.getElementById(`tab-${tab}`).classList.remove('border-transparent', 'text-gray-400');
+        document.getElementById(`tab-${tab}`).classList.add('border-neon-teal', 'text-neon-teal');
+        
+        // Update content
+        document.querySelectorAll('[id^="content-"]').forEach(content => {
+            content.classList.add('hidden');
+        });
+        document.getElementById(`content-${tab}`).classList.remove('hidden');
+        
+        // Update clear buttons
+        document.getElementById('btn-clear-ip').classList.toggle('hidden', tab !== 'ip');
+        document.getElementById('btn-clear-hash').classList.toggle('hidden', tab !== 'hash');
+    }
+    
+    async function clearIPHistory() {
+        if (!confirm('Are you sure you want to clear all IP scan history? This action cannot be undone.')) {
+            return;
+        }
+        
+        try {
+            const response = await fetchWithCSRF('/api/scan-history/clear-ip-scans', {
+                method: 'POST'
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showNotification(data.message, 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showNotification(data.message || 'Failed to clear history', 'error');
+            }
+        } catch (error) {
+            showNotification('Error: ' + error.message, 'error');
+        }
+    }
+    
+    async function clearHashHistory() {
+        if (!confirm('Are you sure you want to clear all hash scan history? This action cannot be undone.')) {
+            return;
+        }
+        
+        try {
+            const response = await fetchWithCSRF('/api/scan-history/clear-hash-scans', {
+                method: 'POST'
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showNotification(data.message, 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showNotification(data.message || 'Failed to clear history', 'error');
+            }
+        } catch (error) {
+            showNotification('Error: ' + error.message, 'error');
+        }
+    }
+    
+    async function clearAllHistory() {
+        if (!confirm('Are you sure you want to clear ALL scan history (both IP and hash scans)? This action cannot be undone.')) {
+            return;
+        }
+        
+        try {
+            const response = await fetchWithCSRF('/api/scan-history/clear-all', {
+                method: 'POST'
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showNotification(data.message, 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showNotification(data.message || 'Failed to clear history', 'error');
+            }
+        } catch (error) {
+            showNotification('Error: ' + error.message, 'error');
+        }
+    }
+    
+    async function compareScans() {
+        const batch1 = document.getElementById('batch1').value;
+        const batch2 = document.getElementById('batch2').value;
+        
+        if (!batch1 || !batch2) {
+            showNotification('Please select two scan batches to compare', 'error');
+            return;
+        }
+        
+        if (batch1 === batch2) {
+            showNotification('Please select two different batches', 'error');
+            return;
+        }
+        
+        try {
+            const response = await fetchWithCSRF('/api/scan/compare-ips', {
+                method: 'POST',
+                body: JSON.stringify({
+                    batch_id_1: batch1,
+                    batch_id_2: batch2
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok && data.success) {
+                displayComparisonResults(data);
+            } else {
+                showNotification(data.error || 'Comparison failed', 'error');
+            }
+        } catch (error) {
+            showNotification('Error: ' + error.message, 'error');
+        }
+    }
+    
+    function displayComparisonResults(data) {
+        const resultsDiv = document.getElementById('comparison-results');
+        
+        let html = `
+            <div class="glass rounded-xl p-6">
+                <h4 class="text-lg font-bold text-white mb-4">Comparison Summary</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-cyber-darker rounded-lg p-4">
+                        <p class="text-gray-400 text-sm">Batch 1 Total</p>
+                        <p class="text-2xl font-bold text-neon-teal">${data.batch1_total}</p>
+                    </div>
+                    <div class="bg-cyber-darker rounded-lg p-4">
+                        <p class="text-gray-400 text-sm">Batch 2 Total</p>
+                        <p class="text-2xl font-bold text-neon-purple">${data.batch2_total}</p>
+                    </div>
+                    <div class="bg-cyber-darker rounded-lg p-4">
+                        <p class="text-gray-400 text-sm">Repeated IPs</p>
+                        <p class="text-2xl font-bold text-yellow-400">${data.duplicates_count}</p>
+                    </div>
+                    <div class="bg-cyber-darker rounded-lg p-4">
+                        <p class="text-gray-400 text-sm">Percentage Match</p>
+                        <p class="text-2xl font-bold text-green-400">${((data.duplicates_count / Math.max(data.batch1_total, data.batch2_total)) * 100).toFixed(1)}%</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        if (data.duplicates_count > 0) {
+            html += `
+                <div class="glass rounded-xl p-6">
+                    <h4 class="text-lg font-bold text-white mb-4">Repeated IPs (${data.duplicates_count})</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-gray-400 border-b border-gray-700">
+                                    <th class="px-4 py-3 text-left">IP Address</th>
+                                    <th class="px-4 py-3 text-left">Batch 1 Risk</th>
+                                    <th class="px-4 py-3 text-left">Batch 2 Risk</th>
+                                    <th class="px-4 py-3 text-left">Country</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-700/50">
+            `;
+            
+            data.duplicate_details.forEach(detail => {
+                const risk1Class = detail.batch1_risk === 'HIGH' ? 'text-red-400' : detail.batch1_risk === 'MEDIUM' ? 'text-yellow-400' : 'text-green-400';
+                const risk2Class = detail.batch2_risk === 'HIGH' ? 'text-red-400' : detail.batch2_risk === 'MEDIUM' ? 'text-yellow-400' : 'text-green-400';
+                
+                html += `
+                    <tr class="hover:bg-white/5">
+                        <td class="px-4 py-3 font-mono">${detail.ip}</td>
+                        <td class="px-4 py-3"><span class="${risk1Class} font-medium">${detail.batch1_risk}</span> (${detail.batch1_score}%)</td>
+                        <td class="px-4 py-3"><span class="${risk2Class} font-medium">${detail.batch2_risk}</span> (${detail.batch2_score}%)</td>
+                        <td class="px-4 py-3">${detail.batch1_country}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+        
+        if (data.only_in_batch1 > 0) {
+            html += `
+                <div class="glass rounded-xl p-6">
+                    <h4 class="text-lg font-bold text-neon-teal mb-3">Only in Batch 1 (${data.only_in_batch1})</h4>
+                    <div class="flex flex-wrap gap-2">
+                        ${data.only_in_batch1_list.slice(0, 20).map(ip => `<span class="px-3 py-1 bg-neon-teal/20 text-neon-teal rounded text-sm">${ip}</span>`).join('')}
+                        ${data.only_in_batch1 > 20 ? `<span class="px-3 py-1 bg-gray-700 text-gray-300 rounded text-sm">+${data.only_in_batch1 - 20} more</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        if (data.only_in_batch2 > 0) {
+            html += `
+                <div class="glass rounded-xl p-6">
+                    <h4 class="text-lg font-bold text-neon-purple mb-3">Only in Batch 2 (${data.only_in_batch2})</h4>
+                    <div class="flex flex-wrap gap-2">
+                        ${data.only_in_batch2_list.slice(0, 20).map(ip => `<span class="px-3 py-1 bg-neon-purple/20 text-neon-purple rounded text-sm">${ip}</span>`).join('')}
+                        ${data.only_in_batch2 > 20 ? `<span class="px-3 py-1 bg-gray-700 text-gray-300 rounded text-sm">+${data.only_in_batch2 - 20} more</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        resultsDiv.innerHTML = html;
+        resultsDiv.classList.remove('hidden');
+        showNotification(`Found ${data.duplicates_count} repeated IPs`, 'success');
+    }
+    
+    function setCompareMode(mode) {
+        const batchMode = document.getElementById('batch-compare-mode');
+        const manualMode = document.getElementById('manual-compare-mode');
+        const batchBtn = document.getElementById('mode-batch');
+        const manualBtn = document.getElementById('mode-manual');
+        
+        if (mode === 'batch') {
+            batchMode.classList.remove('hidden');
+            manualMode.classList.add('hidden');
+            batchBtn.classList.add('border-neon-teal', 'text-neon-teal');
+            batchBtn.classList.remove('border-transparent', 'text-gray-400');
+            manualBtn.classList.remove('border-neon-teal', 'text-neon-teal');
+            manualBtn.classList.add('border-transparent', 'text-gray-400');
+        } else {
+            batchMode.classList.add('hidden');
+            manualMode.classList.remove('hidden');
+            manualBtn.classList.add('border-neon-purple', 'text-neon-purple');
+            manualBtn.classList.remove('border-transparent', 'text-gray-400');
+            batchBtn.classList.remove('border-neon-teal', 'text-neon-teal');
+            batchBtn.classList.add('border-transparent', 'text-gray-400');
+        }
+    }
+    
+    function parseIPList(text) {
+        // Handle both newline-separated and comma-separated IPs
+        const ips = text
+            .split(/[\n,]+/)
+            .map(ip => ip.trim())
+            .filter(ip => ip.length > 0 && /^(\d{1,3}\.){3}\d{1,3}$/.test(ip));
+        return ips;
+    }
+    
+    async function compareManualIPs() {
+        const leftText = document.getElementById('manual-left-ips').value;
+        const rightText = document.getElementById('manual-right-ips').value;
+        
+        if (!leftText.trim() || !rightText.trim()) {
+            showNotification('Please enter IP addresses in both sides', 'error');
+            return;
+        }
+        
+        const leftIPs = parseIPList(leftText);
+        const rightIPs = parseIPList(rightText);
+        
+        if (leftIPs.length === 0 || rightIPs.length === 0) {
+            showNotification('No valid IP addresses found. Use format: 192.168.1.1 or comma-separated', 'error');
+            return;
+        }
+        
+        const duplicates = leftIPs.filter(ip => rightIPs.includes(ip));
+        const onlyLeft = leftIPs.filter(ip => !rightIPs.includes(ip));
+        const onlyRight = rightIPs.filter(ip => !leftIPs.includes(ip));
+        
+        displayManualComparisonResults({
+            duplicates: duplicates,
+            only_left: onlyLeft,
+            only_right: onlyRight,
+            left_total: leftIPs.length,
+            right_total: rightIPs.length
+        });
+    }
+    
+    function displayManualComparisonResults(data) {
+        const resultsDiv = document.getElementById('comparison-results');
+        
+        let html = `
+            <div class="glass rounded-xl p-6">
+                <h4 class="text-lg font-bold text-white mb-4">Manual Comparison Results</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-cyber-darker rounded-lg p-4">
+                        <p class="text-gray-400 text-sm">Left Side Total</p>
+                        <p class="text-2xl font-bold text-neon-teal">${data.left_total}</p>
+                    </div>
+                    <div class="bg-cyber-darker rounded-lg p-4">
+                        <p class="text-gray-400 text-sm">Right Side Total</p>
+                        <p class="text-2xl font-bold text-neon-purple">${data.right_total}</p>
+                    </div>
+                    <div class="bg-cyber-darker rounded-lg p-4">
+                        <p class="text-gray-400 text-sm">Duplicate IPs</p>
+                        <p class="text-2xl font-bold text-yellow-400">${data.duplicates.length}</p>
+                    </div>
+                    <div class="bg-cyber-darker rounded-lg p-4">
+                        <p class="text-gray-400 text-sm">Match Rate</p>
+                        <p class="text-2xl font-bold text-green-400">${((data.duplicates.length / Math.max(data.left_total, data.right_total)) * 100).toFixed(1)}%</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        if (data.duplicates.length > 0) {
+            html += `
+                <div class="glass rounded-xl p-6">
+                    <h4 class="text-lg font-bold text-white mb-4">Found in Both Sides (${data.duplicates.length})</h4>
+                    <div class="flex flex-wrap gap-2">
+                        ${data.duplicates.map(ip => `
+                            <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded font-mono text-sm border border-yellow-500/50">${ip}</span>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        if (data.only_left.length > 0) {
+            html += `
+                <div class="glass rounded-xl p-6">
+                    <h4 class="text-lg font-bold text-neon-teal mb-4">Only in Left Side (${data.only_left.length})</h4>
+                    <div class="flex flex-wrap gap-2">
+                        ${data.only_left.slice(0, 30).map(ip => `
+                            <span class="px-3 py-1 bg-neon-teal/20 text-neon-teal rounded font-mono text-sm">${ip}</span>
+                        `).join('')}
+                        ${data.only_left.length > 30 ? `<span class="px-3 py-1 bg-gray-700 text-gray-300 rounded text-sm">+${data.only_left.length - 30} more</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        if (data.only_right.length > 0) {
+            html += `
+                <div class="glass rounded-xl p-6">
+                    <h4 class="text-lg font-bold text-neon-purple mb-4">Only in Right Side (${data.only_right.length})</h4>
+                    <div class="flex flex-wrap gap-2">
+                        ${data.only_right.slice(0, 30).map(ip => `
+                            <span class="px-3 py-1 bg-neon-purple/20 text-neon-purple rounded font-mono text-sm">${ip}</span>
+                        `).join('')}
+                        ${data.only_right.length > 30 ? `<span class="px-3 py-1 bg-gray-700 text-gray-300 rounded text-sm">+${data.only_right.length - 30} more</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        resultsDiv.innerHTML = html;
+        resultsDiv.classList.remove('hidden');
+        
+        if (data.duplicates.length > 0) {
+            showNotification(`Found ${data.duplicates.length} matching IPs!`, 'success');
+        } else {
+            showNotification('No matching IPs found', 'info');
+        }
+    }
+    
+    function showCompareTab() {
+        showTab('compare');
+    }
+</script>
+{% endblock %}

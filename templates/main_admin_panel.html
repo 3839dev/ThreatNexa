@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}Main Admin Panel{% endblock %}
+{% block page_title %}Main Admin Panel{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="glass rounded-xl p-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-yellow-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold">{{ pending_users|length }}</p>
+                    <p class="text-sm text-gray-400">Pending Users</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="glass rounded-xl p-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-neon-teal/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold">{{ all_users|length }}</p>
+                    <p class="text-sm text-gray-400">Total Users</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="glass rounded-xl p-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-neon-blue/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-neon-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold">{{ all_users | selectattr('role', 'equalto', 'ADMIN') | list | length }}</p>
+                    <p class="text-sm text-gray-400">Admins</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="glass rounded-xl p-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-neon-purple/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-neon-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold">{{ all_users | selectattr('is_approved', 'equalto', true) | list | length }}</p>
+                    <p class="text-sm text-gray-400">Approved Users</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Users Tab -->
+    <div class="glass rounded-xl p-6">
+        <div class="flex items-center gap-2 mb-6">
+            <svg class="w-5 h-5 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <h3 class="text-xl font-bold text-white">Pending User Approvals</h3>
+        </div>
+
+        {% if pending_users %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-white/10">
+                        <th class="text-left py-3 px-4 text-gray-400 font-semibold">Username</th>
+                        <th class="text-left py-3 px-4 text-gray-400 font-semibold">Email</th>
+                        <th class="text-left py-3 px-4 text-gray-400 font-semibold">Role</th>
+                        <th class="text-left py-3 px-4 text-gray-400 font-semibold">Registered</th>
+                        <th class="text-left py-3 px-4 text-gray-400 font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in pending_users %}
+                    <tr class="border-b border-white/5 hover:bg-white/5 transition">
+                        <td class="py-4 px-4">
+                            <span class="font-medium">{{ user.username }}</span>
+                        </td>
+                        <td class="py-4 px-4 text-gray-300">{{ user.email }}</td>
+                        <td class="py-4 px-4">
+                            <span class="px-3 py-1 rounded-full text-sm bg-blue-500/20 text-blue-300">{{ user.role }}</span>
+                        </td>
+                        <td class="py-4 px-4 text-gray-400 text-sm">{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td class="py-4 px-4">
+                            <div class="flex gap-2">
+                                <button onclick="approveUser({{ user.id }})" class="px-3 py-1 rounded bg-green-500/20 text-green-300 hover:bg-green-500/40 transition text-sm">
+                                    Approve
+                                </button>
+                                <button onclick="showRejectModal({{ user.id }})" class="px-3 py-1 rounded bg-red-500/20 text-red-300 hover:bg-red-500/40 transition text-sm">
+                                    Reject
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-8">
+            <p class="text-gray-400">No pending users</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- All Users Management -->
+    <div class="glass rounded-xl p-6">
+        <div class="flex items-center gap-2 mb-6">
+            <svg class="w-5 h-5 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <h3 class="text-xl font-bold text-white">Manage Users</h3>
+        </div>
+
+        {% if all_users %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-white/10">
+                        <th class="text-left py-3 px-4 text-gray-400 font-semibold">Username</th>
+                        <th class="text-left py-3 px-4 text-gray-400 font-semibold">Email</th>
+                        <th class="text-left py-3 px-4 text-gray-400 font-semibold">Role</th>
+                        <th class="text-left py-3 px-4 text-gray-400 font-semibold">Status</th>
+                        <th class="text-left py-3 px-4 text-gray-400 font-semibold">Last Login</th>
+                        <th class="text-left py-3 px-4 text-gray-400 font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in all_users %}
+                    <tr class="border-b border-white/5 hover:bg-white/5 transition">
+                        <td class="py-4 px-4">
+                            <span class="font-medium">{{ user.username }}</span>
+                        </td>
+                        <td class="py-4 px-4 text-gray-300">{{ user.email }}</td>
+                        <td class="py-4 px-4">
+                            <select onchange="assignRole({{ user.id }}, this.value)" class="bg-gray-800 border border-gray-600 rounded px-2 py-1 text-sm text-white">
+                                <option value="USER" {% if user.role == 'USER' %}selected{% endif %}>User</option>
+                                <option value="ADMIN" {% if user.role == 'ADMIN' %}selected{% endif %}>Admin</option>
+                            </select>
+                        </td>
+                        <td class="py-4 px-4">
+                            {% if user.is_approved %}
+                            <span class="px-3 py-1 rounded-full text-sm bg-green-500/20 text-green-300">Approved</span>
+                            {% else %}
+                            <span class="px-3 py-1 rounded-full text-sm bg-yellow-500/20 text-yellow-300">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-4 px-4 text-gray-400 text-sm">
+                            {% if user.last_login %}
+                            {{ user.last_login.strftime('%Y-%m-%d %H:%M') }}
+                            {% else %}
+                            Never
+                            {% endif %}
+                        </td>
+                        <td class="py-4 px-4">
+                            <div class="flex gap-2">
+                                {% if not user.is_approved %}
+                                <button onclick="approveUser({{ user.id }})" class="px-3 py-1 rounded bg-green-500/20 text-green-300 hover:bg-green-500/40 transition text-sm">
+                                    Approve
+                                </button>
+                                {% endif %}
+                                <button onclick="deleteUser({{ user.id }})" class="px-3 py-1 rounded bg-red-500/20 text-red-300 hover:bg-red-500/40 transition text-sm">
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-8">
+            <p class="text-gray-400">No users to manage</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div id="rejectModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+    <div class="glass rounded-xl p-6 max-w-md w-full mx-4">
+        <h3 class="text-xl font-bold text-white mb-4">Reject User</h3>
+        <textarea id="rejectReason" placeholder="Reason for rejection..." class="w-full bg-gray-900 border border-gray-600 rounded px-3 py-2 text-white text-sm mb-4" rows="4"></textarea>
+        <div class="flex gap-3">
+            <button onclick="closeRejectModal()" class="flex-1 px-4 py-2 rounded bg-gray-700 hover:bg-gray-600 transition text-white">Cancel</button>
+            <button onclick="confirmReject()" class="flex-1 px-4 py-2 rounded bg-red-600 hover:bg-red-700 transition text-white">Reject</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedUserId = null;
+
+function approveUser(userId) {
+    fetch('/api/mainadmin/approve-user', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.content || ''
+        },
+        body: JSON.stringify({ user_id: userId })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('User approved successfully', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showNotification(data.error || 'Error approving user', 'error');
+        }
+    })
+    .catch(e => showNotification('Error: ' + e.message, 'error'));
+}
+
+function showRejectModal(userId) {
+    selectedUserId = userId;
+    document.getElementById('rejectModal').classList.remove('hidden');
+}
+
+function closeRejectModal() {
+    document.getElementById('rejectModal').classList.add('hidden');
+    document.getElementById('rejectReason').value = '';
+    selectedUserId = null;
+}
+
+function confirmReject() {
+    const reason = document.getElementById('rejectReason').value.trim();
+    if (!reason) {
+        showNotification('Please provide a rejection reason', 'error');
+        return;
+    }
+    
+    fetch('/api/mainadmin/reject-user', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.content || ''
+        },
+        body: JSON.stringify({ user_id: selectedUserId, reason: reason })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('User rejected', 'success');
+            closeRejectModal();
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showNotification(data.error || 'Error rejecting user', 'error');
+        }
+    })
+    .catch(e => showNotification('Error: ' + e.message, 'error'));
+}
+
+function assignRole(userId, newRole) {
+    fetch('/api/mainadmin/assign-role', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.content || ''
+        },
+        body: JSON.stringify({ user_id: userId, role: newRole })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Role assigned successfully', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showNotification(data.error || 'Error assigning role', 'error');
+        }
+    })
+    .catch(e => showNotification('Error: ' + e.message, 'error'));
+}
+
+function deleteUser(userId) {
+    if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+        return;
+    }
+    
+    fetch('/api/mainadmin/delete-user', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.content || ''
+        },
+        body: JSON.stringify({ user_id: userId })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('User deleted successfully', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showNotification(data.error || 'Error deleting user', 'error');
+        }
+    })
+    .catch(e => showNotification('Error: ' + e.message, 'error'));
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `fixed bottom-4 right-4 px-4 py-3 rounded-lg text-white z-50 ${
+        type === 'success' ? 'bg-green-600' : 
+        type === 'error' ? 'bg-red-600' : 
+        'bg-blue-600'
+    }`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 3000);
+}
+</script>
+{% endblock %}

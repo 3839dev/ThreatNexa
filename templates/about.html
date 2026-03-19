@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}About ThreatNexa{% endblock %}
+{% block page_title %}About ThreatNexa{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="glass rounded-2xl p-8 border border-gray-700">
+        <div class="flex items-center gap-6 mb-6">
+            <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-neon-teal to-neon-purple flex items-center justify-center">
+                <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-4xl font-bold gradient-text mb-2">ThreatNexa</h1>
+                <p class="text-gray-400 text-lg">Premium Security Platform</p>
+            </div>
+        </div>
+        <p class="text-gray-300 text-lg">Advanced threat intelligence and security monitoring platform for modern enterprises</p>
+    </div>
+
+    <!-- Developer Info -->
+    <div class="glass rounded-2xl p-8 border border-gray-700">
+        <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+            <svg class="w-6 h-6 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            Developer
+        </h2>
+        <div class="space-y-3">
+            <p class="text-gray-300">
+                <span class="text-neon-teal font-semibold">Created by:</span> <strong>Taksh Borad</strong>
+            </p>
+            <p class="text-gray-300">
+                <span class="text-neon-teal font-semibold">Platform:</span> Enterprise Security Dashboard
+            </p>
+            <p class="text-gray-300">
+                <span class="text-neon-teal font-semibold">Version:</span> 1.0 Beta
+            </p>
+            <p class="text-gray-300">
+                <span class="text-neon-teal font-semibold">Release Date:</span> January 23, 2026
+            </p>
+        </div>
+    </div>
+
+    <!-- Key Features -->
+    <div class="glass rounded-2xl p-8 border border-gray-700">
+        <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+            <svg class="w-6 h-6 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+            </svg>
+            Key Features
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="flex gap-4">
+                <div class="flex-shrink-0">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-neon-teal/20">
+                        <svg class="h-6 w-6 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-1">Bulk IP Scanning</h3>
+                    <p class="text-gray-400 text-sm">Scan and analyze multiple IP addresses simultaneously for threat detection</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <div class="flex-shrink-0">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-neon-purple/20">
+                        <svg class="h-6 w-6 text-neon-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-1">Hash File Verification</h3>
+                    <p class="text-gray-400 text-sm">Verify file integrity using MD5, SHA1, SHA256, and SHA512 hashes</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <div class="flex-shrink-0">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-neon-blue/20">
+                        <svg class="h-6 w-6 text-neon-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-1">Role-Based Access Control</h3>
+                    <p class="text-gray-400 text-sm">Multi-tier security with User, Admin, Main Admin, and Super Admin roles</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <div class="flex-shrink-0">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-green-500/20">
+                        <svg class="h-6 w-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-1">Advanced Analytics</h3>
+                    <p class="text-gray-400 text-sm">Real-time threat analytics with comprehensive data visualization</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <div class="flex-shrink-0">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-yellow-500/20">
+                        <svg class="h-6 w-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-1">Scan History Management</h3>
+                    <p class="text-gray-400 text-sm">View, clear, and manage all historical security scans</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <div class="flex-shrink-0">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-red-500/20">
+                        <svg class="h-6 w-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-1">Security Audits</h3>
+                    <p class="text-gray-400 text-sm">Comprehensive platform security scans and compliance monitoring</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Roles -->
+    <div class="glass rounded-2xl p-8 border border-gray-700">
+        <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+            <svg class="w-6 h-6 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 12H9m6 0a4 4 0 110-5.292M5.073 14.5a9.967 9.967 0 0119.854 0"/>
+            </svg>
+            User Roles & Permissions
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- User Role -->
+            <div class="border border-gray-600 rounded-xl p-4">
+                <h3 class="text-lg font-semibold mb-3 text-neon-teal">User</h3>
+                <ul class="space-y-2 text-sm text-gray-300">
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-neon-teal"></span>
+                        Scan IPs for threats
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-neon-teal"></span>
+                        Check file hashes
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-neon-teal"></span>
+                        View personal history
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-neon-teal"></span>
+                        Manage API keys
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Admin Role -->
+            <div class="border border-gray-600 rounded-xl p-4">
+                <h3 class="text-lg font-semibold mb-3 text-orange-400">Admin</h3>
+                <ul class="space-y-2 text-sm text-gray-300">
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
+                        All User permissions
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
+                        Manage regular users
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
+                        View admin panel
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
+                        Approve user accounts
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Main Admin Role -->
+            <div class="border border-gray-600 rounded-xl p-4">
+                <h3 class="text-lg font-semibold mb-3 text-yellow-400">Main Admin</h3>
+                <ul class="space-y-2 text-sm text-gray-300">
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
+                        All Admin permissions
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
+                        Approve/manage admins
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
+                        Define user roles
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
+                        Delete users/admins
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Super Admin Role -->
+            <div class="border border-gray-600 rounded-xl p-4">
+                <h3 class="text-lg font-semibold mb-3 text-red-400">Super Admin</h3>
+                <ul class="space-y-2 text-sm text-gray-300">
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
+                        All permissions
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
+                        Maintenance mode
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
+                        System settings
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
+                        Security audits
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Overview -->
+    <div class="glass rounded-2xl p-8 border border-gray-700">
+        <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+            <svg class="w-6 h-6 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m7 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Security Features
+        </h2>
+        <ul class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <li class="flex items-center gap-3 text-gray-300">
+                <span class="text-neon-teal">✓</span>
+                Password expiry policy (60-day rotation)
+            </li>
+            <li class="flex items-center gap-3 text-gray-300">
+                <span class="text-neon-teal">✓</span>
+                Encrypted role-based details
+            </li>
+            <li class="flex items-center gap-3 text-gray-300">
+                <span class="text-neon-teal">✓</span>
+                Comprehensive audit logging
+            </li>
+            <li class="flex items-center gap-3 text-gray-300">
+                <span class="text-neon-teal">✓</span>
+                Maintenance mode for admins
+            </li>
+            <li class="flex items-center gap-3 text-gray-300">
+                <span class="text-neon-teal">✓</span>
+                CSRF protection on all forms
+            </li>
+            <li class="flex items-center gap-3 text-gray-300">
+                <span class="text-neon-teal">✓</span>
+                Session management
+            </li>
+            <li class="flex items-center gap-3 text-gray-300">
+                <span class="text-neon-teal">✓</span>
+                Rate limiting
+            </li>
+            <li class="flex items-center gap-3 text-gray-300">
+                <span class="text-neon-teal">✓</span>
+                Multi-factor ready
+            </li>
+        </ul>
+    </div>
+
+    <!-- Contact & Support -->
+    <div class="glass rounded-2xl p-8 border border-gray-700">
+        <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+            <svg class="w-6 h-6 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            About This Platform
+        </h2>
+        <p class="text-gray-300 mb-4">
+            ThreatNexa is a premium enterprise-grade security platform designed for comprehensive threat intelligence and real-time security monitoring. 
+            Built with advanced technologies and best-in-class security practices, it provides organizations with the tools needed to identify, analyze, 
+            and respond to security threats efficiently.
+        </p>
+        <p class="text-gray-300">
+            The platform integrates with leading threat intelligence services including AbuseIPDB, VirusTotal, and OpenThreatExchange to provide 
+            comprehensive IP reputation analysis and file integrity verification.
+        </p>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center py-8 border-t border-gray-700">
+        <p class="text-gray-400">
+            ThreatNexa Premium Security Platform
+        </p>
+        <p class="text-gray-500 text-sm mt-2">
+            Developed by <span class="text-neon-teal font-semibold">Taksh Borad</span>
+        </p>
+        <p class="text-gray-500 text-sm">© 2026 All rights reserved</p>
+    </div>
+</div>
+{% endblock %}

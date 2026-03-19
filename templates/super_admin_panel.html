@@ -1,0 +1,942 @@
+{% extends "base.html" %}
+
+{% block title %}Super Admin Panel{% endblock %}
+{% block page_title %}Super Admin Panel{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Tabs Navigation -->
+    <div class="flex gap-2 flex-wrap border-b border-gray-700 pb-2">
+        <button onclick="showTab('users')" id="tab-users" class="px-4 py-2 rounded-t-lg text-sm font-medium bg-red-500/20 text-red-400 transition-all">
+            User Management
+        </button>
+        <button onclick="showTab('settings')" id="tab-settings" class="px-4 py-2 rounded-t-lg text-sm font-medium bg-transparent text-gray-400 hover:text-white transition-all">
+            Security Settings
+        </button>
+        <button onclick="showTab('email')" id="tab-email" class="px-4 py-2 rounded-t-lg text-sm font-medium bg-transparent text-gray-400 hover:text-white transition-all">
+            Email Settings
+        </button>
+        <button onclick="showTab('analytics')" id="tab-analytics" class="px-4 py-2 rounded-t-lg text-sm font-medium bg-transparent text-gray-400 hover:text-white transition-all">
+            Threat Analytics
+        </button>
+        <button onclick="showTab('security')" id="tab-security" class="px-4 py-2 rounded-t-lg text-sm font-medium bg-transparent text-gray-400 hover:text-white transition-all">
+            Security Scan
+        </button>
+        <button onclick="showTab('audit')" id="tab-audit" class="px-4 py-2 rounded-t-lg text-sm font-medium bg-transparent text-gray-400 hover:text-white transition-all">
+            Audit Logs
+        </button>
+        <button onclick="showTab('emergency')" id="tab-emergency" class="px-4 py-2 rounded-t-lg text-sm font-medium bg-transparent text-gray-400 hover:text-white transition-all">
+            Emergency
+        </button>
+    </div>
+    
+    <!-- Users Tab -->
+    <div id="content-users" class="space-y-6">
+        <div class="glass rounded-2xl p-6">
+            <h3 class="text-lg font-semibold mb-4">All Users & Admins</h3>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left text-gray-400 text-sm border-b border-gray-700">
+                            <th class="pb-3 font-medium">User</th>
+                            <th class="pb-3 font-medium">Role</th>
+                            <th class="pb-3 font-medium">Status</th>
+                            <th class="pb-3 font-medium">Joined</th>
+                            <th class="pb-3 font-medium">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-700/50">
+                        {% for user in all_users %}
+                        <tr class="hover:bg-white/5 transition-colors">
+                            <td class="py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-gradient-to-br 
+                                        {% if user.role == 'SUPER_ADMIN' %}from-red-500 to-orange-500
+                                        {% elif user.role == 'ADMIN' %}from-orange-500 to-yellow-500
+                                        {% else %}from-neon-teal to-neon-purple{% endif %} 
+                                        flex items-center justify-center text-white text-sm font-bold">
+                                        {{ user.username[0].upper() }}
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">{{ user.username }}</p>
+                                        <p class="text-xs text-gray-500">{{ user.email }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-4">
+                                <span class="px-2 py-1 rounded-lg text-xs font-medium 
+                                    {% if user.role == 'SUPER_ADMIN' %}bg-red-500/20 text-red-400
+                                    {% elif user.role == 'ADMIN' %}bg-orange-500/20 text-orange-400
+                                    {% else %}bg-gray-500/20 text-gray-400{% endif %}">
+                                    {{ user.role }}
+                                </span>
+                            </td>
+                            <td class="py-4">
+                                {% if not user.is_active %}
+                                <span class="px-2 py-1 rounded-lg text-xs bg-red-500/20 text-red-400">Disabled</span>
+                                {% elif not user.is_approved %}
+                                <span class="px-2 py-1 rounded-lg text-xs bg-yellow-500/20 text-yellow-400">Pending</span>
+                                {% else %}
+                                <span class="px-2 py-1 rounded-lg text-xs bg-green-500/20 text-green-400">Active</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-4 text-sm text-gray-400">{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td class="py-4">
+                                {% if user.role != 'SUPER_ADMIN' %}
+                                <div class="flex gap-2">
+                                    <select onchange="changeRole({{ user.id }}, this.value)" 
+                                        class="px-2 py-1 rounded-lg bg-cyber-darker border border-gray-600 text-sm">
+                                        <option value="USER" {% if user.role == 'USER' %}selected{% endif %}>User</option>
+                                        <option value="ADMIN" {% if user.role == 'ADMIN' %}selected{% endif %}>Admin</option>
+                                        <option value="MAIN_ADMIN" {% if user.role == 'MAIN_ADMIN' %}selected{% endif %}>Main Admin</option>
+                                    </select>
+                                    <button onclick="openEditUserModal({{ user.id }}, '{{ user.username }}')" 
+                                        class="px-3 py-1 rounded-lg text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30">
+                                        Edit
+                                    </button>
+                                    <button onclick="toggleUser({{ user.id }})" 
+                                        class="px-3 py-1 rounded-lg text-xs {% if user.is_active %}bg-red-500/20 text-red-400{% else %}bg-green-500/20 text-green-400{% endif %}">
+                                        {{ 'Disable' if user.is_active else 'Enable' }}
+                                    </button>
+                                    <button onclick="deleteUser({{ user.id }}, '{{ user.username }}')" 
+                                        class="px-3 py-1 rounded-lg text-xs bg-red-500/20 text-red-400 hover:bg-red-500/30">
+                                        Delete
+                                    </button>
+                                </div>
+                                {% else %}
+                                <span class="text-gray-500 text-sm">Protected</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Settings Tab -->
+    <div id="content-settings" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- General Settings -->
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-lg font-semibold mb-4">General Settings</h3>
+                
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-cyber-darker">
+                        <div>
+                            <p class="font-medium">User Registration</p>
+                            <p class="text-sm text-gray-400">Allow new users to sign up</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="signupEnabled" class="sr-only peer" 
+                                {% if settings.signup_enabled %}checked{% endif %}
+                                onchange="updateSetting('signup_enabled', this.checked)">
+                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-teal"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-cyber-darker">
+                        <div>
+                            <p class="font-medium">Maintenance Mode</p>
+                            <p class="text-sm text-gray-400">Only super admin can access</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="maintenanceMode" class="sr-only peer"
+                                {% if settings.maintenance_mode %}checked{% endif %}
+                                onchange="updateSetting('maintenance_mode', this.checked)">
+                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-500"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="p-4 rounded-xl bg-cyber-darker">
+                        <label class="block font-medium mb-2">Session Timeout (minutes)</label>
+                        <input type="number" id="sessionTimeout" value="{{ settings.session_timeout }}" min="5" max="120"
+                            class="w-full px-4 py-2 rounded-lg bg-cyber-dark border border-gray-600 focus:border-neon-teal outline-none"
+                            onchange="updateSetting('session_timeout', parseInt(this.value))">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Password Policy -->
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-lg font-semibold mb-4">Password Policy</h3>
+                
+                <div class="space-y-4">
+                    <div class="p-4 rounded-xl bg-cyber-darker">
+                        <label class="block font-medium mb-2">Minimum Password Length</label>
+                        <input type="number" id="minPasswordLength" value="{{ settings.min_password_length }}" min="6" max="32"
+                            class="w-full px-4 py-2 rounded-lg bg-cyber-dark border border-gray-600 focus:border-neon-teal outline-none"
+                            onchange="updateSetting('min_password_length', parseInt(this.value))">
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-cyber-darker">
+                        <p class="font-medium">Require Special Character</p>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer"
+                                {% if settings.require_special_char %}checked{% endif %}
+                                onchange="updateSetting('require_special_char', this.checked)">
+                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-teal"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-cyber-darker">
+                        <p class="font-medium">Require Uppercase Letter</p>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer"
+                                {% if settings.require_uppercase %}checked{% endif %}
+                                onchange="updateSetting('require_uppercase', this.checked)">
+                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-teal"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-cyber-darker">
+                        <p class="font-medium">Require Number</p>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer"
+                                {% if settings.require_number %}checked{% endif %}
+                                onchange="updateSetting('require_number', this.checked)">
+                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-teal"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Email Settings Tab -->
+    <div id="content-email" class="hidden space-y-6">
+        <div class="glass rounded-2xl p-6">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-neon-blue/20 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-neon-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold">Email Configuration</h3>
+                    <p class="text-sm text-gray-400">Configure SMTP settings for password reset and notifications</p>
+                </div>
+            </div>
+            
+            <!-- Email Enable Toggle -->
+            <div class="flex items-center justify-between p-4 rounded-xl bg-cyber-darker mb-6">
+                <div>
+                    <p class="font-medium">Enable Email Features</p>
+                    <p class="text-sm text-gray-400">Allow password reset via email and show email field on login</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="emailEnabled" class="sr-only peer" 
+                        {% if settings.email_enabled %}checked{% endif %}
+                        onchange="updateSetting('email_enabled', this.checked)">
+                    <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-teal"></div>
+                </label>
+            </div>
+            
+            <!-- SMTP Settings -->
+            <div id="smtpSettings" class="space-y-4 {% if not settings.email_enabled %}opacity-50 pointer-events-none{% endif %}">
+                <h4 class="font-semibold text-gray-300">SMTP Server Settings</h4>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-cyber-darker">
+                        <label class="block font-medium mb-2">SMTP Server</label>
+                        <input type="text" id="smtpServer" value="{{ settings.smtp_server or '' }}" 
+                            placeholder="smtp.gmail.com"
+                            class="w-full px-4 py-2 rounded-lg bg-cyber-dark border border-gray-600 focus:border-neon-teal outline-none">
+                    </div>
+                    
+                    <div class="p-4 rounded-xl bg-cyber-darker">
+                        <label class="block font-medium mb-2">SMTP Port</label>
+                        <input type="number" id="smtpPort" value="{{ settings.smtp_port or 587 }}" 
+                            placeholder="587"
+                            class="w-full px-4 py-2 rounded-lg bg-cyber-dark border border-gray-600 focus:border-neon-teal outline-none">
+                    </div>
+                    
+                    <div class="p-4 rounded-xl bg-cyber-darker">
+                        <label class="block font-medium mb-2">SMTP Username</label>
+                        <input type="text" id="smtpUsername" value="{{ settings.smtp_username or '' }}" 
+                            placeholder="your-email@gmail.com"
+                            class="w-full px-4 py-2 rounded-lg bg-cyber-dark border border-gray-600 focus:border-neon-teal outline-none">
+                    </div>
+                    
+                    <div class="p-4 rounded-xl bg-cyber-darker">
+                        <label class="block font-medium mb-2">SMTP Password</label>
+                        <input type="password" id="smtpPassword" value="" 
+                            placeholder="{% if settings.smtp_password %}********{% else %}Enter password{% endif %}"
+                            class="w-full px-4 py-2 rounded-lg bg-cyber-dark border border-gray-600 focus:border-neon-teal outline-none">
+                        <p class="text-xs text-gray-500 mt-1">Leave empty to keep current password</p>
+                    </div>
+                    
+                    <div class="p-4 rounded-xl bg-cyber-darker">
+                        <label class="block font-medium mb-2">From Email</label>
+                        <input type="email" id="smtpFromEmail" value="{{ settings.smtp_from_email or '' }}" 
+                            placeholder="noreply@yourdomain.com"
+                            class="w-full px-4 py-2 rounded-lg bg-cyber-dark border border-gray-600 focus:border-neon-teal outline-none">
+                    </div>
+                    
+                    <div class="p-4 rounded-xl bg-cyber-darker">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium">Use TLS</p>
+                                <p class="text-sm text-gray-400">Secure connection (recommended)</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="smtpUseTls" class="sr-only peer"
+                                    {% if settings.smtp_use_tls %}checked{% endif %}>
+                                <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-teal"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex gap-3 mt-6">
+                    <button onclick="saveEmailSettings()" 
+                        class="px-6 py-2 rounded-xl bg-gradient-to-r from-neon-teal to-neon-purple text-white font-semibold hover:opacity-90 transition-all">
+                        Save Email Settings
+                    </button>
+                    <button onclick="testEmailSettings()" id="testEmailBtn"
+                        class="px-6 py-2 rounded-xl border border-gray-600 text-gray-300 hover:bg-white/5 transition-all">
+                        Test Connection
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Email Info -->
+            <div class="mt-6 p-4 rounded-xl bg-neon-blue/10 border border-neon-blue/30">
+                <h4 class="font-semibold text-neon-blue mb-2">Email Feature Info</h4>
+                <ul class="text-sm text-gray-400 space-y-1">
+                    <li>- When enabled, users can reset password via email</li>
+                    <li>- Login page will show "Forgot Password?" link</li>
+                    <li>- For Gmail, use App Password (not your regular password)</li>
+                    <li>- Common ports: 587 (TLS), 465 (SSL), 25 (unencrypted)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Analytics Tab -->
+    <div id="content-analytics" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Top Malicious IPs -->
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-lg font-semibold mb-4 text-red-400">Top Malicious IPs</h3>
+                {% if top_malicious_ips %}
+                <div class="space-y-2">
+                    {% for ip in top_malicious_ips %}
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-cyber-darker">
+                        <span class="font-mono">{{ ip.ip_address }}</span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-sm text-gray-400">{{ ip.count }} scans</span>
+                            <span class="px-2 py-1 rounded-lg text-xs bg-red-500/20 text-red-400">Score: {{ ip.max_score }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-400 text-center py-4">No malicious IPs detected yet</p>
+                {% endif %}
+            </div>
+            
+            <!-- Top Countries -->
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-lg font-semibold mb-4">Top Attacker Countries</h3>
+                {% if top_countries %}
+                <div class="space-y-2">
+                    {% for country in top_countries %}
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-cyber-darker">
+                        <span>{{ country.country_name }} ({{ country.country_code }})</span>
+                        <span class="text-sm text-gray-400">{{ country.count }} threats</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-400 text-center py-4">No country data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Security Scan Tab -->
+    <div id="content-security" class="hidden space-y-6">
+        <div class="glass rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="text-lg font-semibold">Platform Security Scan</h3>
+                    <p class="text-sm text-gray-400">Scan ThreatNexa for security issues and misconfigurations</p>
+                </div>
+                <button onclick="runSecurityScan()" id="scanBtn"
+                    class="px-6 py-3 rounded-xl bg-gradient-to-r from-red-500 to-orange-500 text-white font-semibold hover:opacity-90 transition-all flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    Run Security Scan
+                </button>
+            </div>
+            
+            <!-- Scan Results -->
+            <div id="scanResults" class="hidden">
+                <div class="flex items-center gap-4 mb-6 p-4 rounded-xl" id="scanSummary">
+                    <!-- Summary will be populated by JS -->
+                </div>
+                
+                <div id="scanIssues" class="space-y-3">
+                    <!-- Issues will be populated by JS -->
+                </div>
+            </div>
+            
+            <!-- Previous Scans -->
+            {% if security_scans %}
+            <div class="mt-6 pt-6 border-t border-gray-700">
+                <h4 class="font-semibold mb-4">Previous Scans</h4>
+                <div class="space-y-2">
+                    {% for scan in security_scans %}
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-cyber-darker">
+                        <span class="text-sm text-gray-400">{{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <div class="flex items-center gap-3">
+                            <span class="px-2 py-1 rounded-lg text-xs 
+                                {% if scan.severity == 'CRITICAL' %}bg-red-500/20 text-red-400
+                                {% elif scan.severity == 'HIGH' %}bg-orange-500/20 text-orange-400
+                                {% elif scan.severity == 'MEDIUM' %}bg-yellow-500/20 text-yellow-400
+                                {% else %}bg-green-500/20 text-green-400{% endif %}">
+                                {{ scan.severity }}
+                            </span>
+                            <span class="text-sm">Score: {{ scan.overall_score }}/100</span>
+                            <span class="text-sm text-gray-400">{{ scan.issues_count }} issues</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Audit Logs Tab -->
+    <div id="content-audit" class="hidden">
+        <div class="glass rounded-2xl p-6">
+            <h3 class="text-lg font-semibold mb-4">Tamper-Proof Audit Logs</h3>
+            <p class="text-sm text-gray-400 mb-4">Each log entry is cryptographically chained using SHA256 hashes</p>
+            
+            <div class="space-y-2 max-h-[600px] overflow-y-auto">
+                {% for log in audit_logs %}
+                <div class="p-4 rounded-xl bg-cyber-darker">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-gray-500 text-sm">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                            <span class="px-2 py-0.5 rounded text-xs 
+                                {% if 'LOGIN' in log.action %}bg-blue-500/20 text-blue-400
+                                {% elif 'APPROVED' in log.action or 'ENABLED' in log.action %}bg-green-500/20 text-green-400
+                                {% elif 'REJECTED' in log.action or 'DISABLED' in log.action or 'DELETED' in log.action %}bg-red-500/20 text-red-400
+                                {% elif 'SCAN' in log.action %}bg-neon-teal/20 text-neon-teal
+                                {% else %}bg-gray-500/20 text-gray-400{% endif %}">
+                                {{ log.action }}
+                            </span>
+                            <span class="text-white">{{ log.username or 'System' }}</span>
+                        </div>
+                        <span class="text-xs text-gray-600 font-mono" title="Entry Hash">{{ log.entry_hash[:16] }}...</span>
+                    </div>
+                    {% if log.details %}
+                    <p class="text-sm text-gray-400">{{ log.details }}</p>
+                    {% endif %}
+                    {% if log.ip_address %}
+                    <p class="text-xs text-gray-600 mt-1">IP: {{ log.ip_address }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Emergency Tab -->
+    <div id="content-emergency" class="hidden">
+        <div class="glass rounded-2xl p-6 border border-red-500/50">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-red-400">Emergency Response Mode</h3>
+                    <p class="text-sm text-gray-400">Use these controls only in case of security incidents</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button onclick="emergencyLogout()" 
+                    class="p-4 rounded-xl bg-red-500/10 border border-red-500/50 hover:bg-red-500/20 transition-all text-left">
+                    <div class="flex items-center gap-3 mb-2">
+                        <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                        <span class="font-semibold text-red-400">Force Logout All Users</span>
+                    </div>
+                    <p class="text-sm text-gray-400">Immediately log out all users and enable emergency mode</p>
+                </button>
+                
+                <button onclick="toggleEmergencyMode()"
+                    class="p-4 rounded-xl bg-orange-500/10 border border-orange-500/50 hover:bg-orange-500/20 transition-all text-left">
+                    <div class="flex items-center gap-3 mb-2">
+                        <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span class="font-semibold text-orange-400">Toggle Emergency Mode</span>
+                    </div>
+                    <p class="text-sm text-gray-400">Current: {% if settings.emergency_mode %}ACTIVE{% else %}Inactive{% endif %}</p>
+                </button>
+            </div>
+            
+            {% if settings.emergency_mode %}
+            <div class="mt-4 p-4 rounded-xl bg-red-500/20 border border-red-500">
+                <p class="text-red-400 font-semibold">Emergency Mode is ACTIVE</p>
+                <p class="text-sm text-gray-400 mt-1">Only super admin can access the platform. Disable emergency mode to restore normal access.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function showTab(tab) {
+        // Update tab buttons
+        document.querySelectorAll('[id^="tab-"]').forEach(btn => {
+            btn.classList.remove('bg-red-500/20', 'text-red-400');
+            btn.classList.add('bg-transparent', 'text-gray-400');
+        });
+        document.getElementById(`tab-${tab}`).classList.remove('bg-transparent', 'text-gray-400');
+        document.getElementById(`tab-${tab}`).classList.add('bg-red-500/20', 'text-red-400');
+        
+        // Update content
+        document.querySelectorAll('[id^="content-"]').forEach(content => {
+            content.classList.add('hidden');
+        });
+        document.getElementById(`content-${tab}`).classList.remove('hidden');
+    }
+    
+    // Toggle SMTP settings visibility when email is enabled/disabled
+    document.getElementById('emailEnabled')?.addEventListener('change', function() {
+        const smtpSettings = document.getElementById('smtpSettings');
+        if (this.checked) {
+            smtpSettings.classList.remove('opacity-50', 'pointer-events-none');
+        } else {
+            smtpSettings.classList.add('opacity-50', 'pointer-events-none');
+        }
+    });
+    
+    async function saveEmailSettings() {
+        const settings = {
+            smtp_server: document.getElementById('smtpServer').value,
+            smtp_port: parseInt(document.getElementById('smtpPort').value) || 587,
+            smtp_username: document.getElementById('smtpUsername').value,
+            smtp_from_email: document.getElementById('smtpFromEmail').value,
+            smtp_use_tls: document.getElementById('smtpUseTls').checked
+        };
+        
+        // Only include password if changed
+        const password = document.getElementById('smtpPassword').value;
+        if (password && !password.includes('*')) {
+            settings.smtp_password = password;
+        }
+        
+        try {
+            const response = await fetchWithCSRF('/api/superadmin/settings', {
+                method: 'POST',
+                body: JSON.stringify(settings)
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast('Email settings saved successfully', 'success');
+            } else {
+                showToast(data.error || 'Failed to save settings', 'error');
+            }
+        } catch (error) {
+            showToast('Failed to save email settings', 'error');
+        }
+    }
+    
+    async function testEmailSettings() {
+        const btn = document.getElementById('testEmailBtn');
+        btn.disabled = true;
+        btn.textContent = 'Testing...';
+        
+        try {
+            const response = await fetchWithCSRF('/api/superadmin/test-email', {
+                method: 'POST'
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast('Email connection successful!', 'success');
+            } else {
+                showToast(data.error || 'Email test failed', 'error');
+            }
+        } catch (error) {
+            showToast('Failed to test email connection', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Test Connection';
+        }
+    }
+    
+    async function changeRole(userId, newRole) {
+        try {
+            const response = await fetchWithCSRF('/api/superadmin/change-role', {
+                method: 'POST',
+                body: JSON.stringify({ user_id: userId, role: newRole })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast(data.message, 'success');
+            } else {
+                showToast(data.error, 'error');
+            }
+        } catch (error) {
+            showToast('Failed to change role', 'error');
+        }
+    }
+    
+    async function toggleUser(userId) {
+        try {
+            const response = await fetchWithCSRF('/api/admin/toggle-user', {
+                method: 'POST',
+                body: JSON.stringify({ user_id: userId })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast(data.message, 'success');
+                location.reload();
+            } else {
+                showToast(data.error, 'error');
+            }
+        } catch (error) {
+            showToast('Failed to toggle user', 'error');
+        }
+    }
+    
+    async function deleteUser(userId, username) {
+        if (!confirm(`Are you sure you want to DELETE user "${username}"? This action cannot be undone.`)) {
+            return;
+        }
+        
+        try {
+            const response = await fetchWithCSRF('/api/superadmin/delete-user', {
+                method: 'POST',
+                body: JSON.stringify({ user_id: userId })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast(data.message, 'success');
+                location.reload();
+            } else {
+                showToast(data.error, 'error');
+            }
+        } catch (error) {
+            showToast('Failed to delete user', 'error');
+        }
+    }
+    
+    async function updateSetting(key, value) {
+        try {
+            const response = await fetchWithCSRF('/api/superadmin/settings', {
+                method: 'POST',
+                body: JSON.stringify({ [key]: value })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast('Setting updated', 'success');
+            } else {
+                showToast(data.error, 'error');
+            }
+        } catch (error) {
+            showToast('Failed to update setting', 'error');
+        }
+    }
+    
+    async function runSecurityScan() {
+        const btn = document.getElementById('scanBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="animate-spin">&#8987;</span> Scanning...';
+        
+        try {
+            const response = await fetchWithCSRF('/api/superadmin/security-scan', {
+                method: 'POST'
+            });
+            
+            const data = await response.json();
+            
+            displaySecurityResults(data);
+            showToast(`Security scan complete. Score: ${data.overall_score}/100`, 
+                data.overall_score >= 70 ? 'success' : 'warning');
+            
+        } catch (error) {
+            showToast('Security scan failed', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg> Run Security Scan`;
+        }
+    }
+    
+    function displaySecurityResults(data) {
+        const resultsDiv = document.getElementById('scanResults');
+        const summaryDiv = document.getElementById('scanSummary');
+        const issuesDiv = document.getElementById('scanIssues');
+        
+        resultsDiv.classList.remove('hidden');
+        
+        // Summary
+        const severityColors = {
+            'CRITICAL': 'bg-red-500/20 border-red-500 text-red-400',
+            'HIGH': 'bg-orange-500/20 border-orange-500 text-orange-400',
+            'MEDIUM': 'bg-yellow-500/20 border-yellow-500 text-yellow-400',
+            'LOW': 'bg-blue-500/20 border-blue-500 text-blue-400',
+            'INFO': 'bg-green-500/20 border-green-500 text-green-400'
+        };
+        
+        summaryDiv.className = `flex items-center gap-4 mb-6 p-4 rounded-xl border ${severityColors[data.severity]}`;
+        summaryDiv.innerHTML = `
+            <div class="text-4xl font-bold">${data.overall_score}</div>
+            <div>
+                <p class="font-semibold">Security Score</p>
+                <p class="text-sm opacity-80">${data.issues_count} issues found - ${data.severity} severity</p>
+            </div>
+        `;
+        
+        // Issues
+        issuesDiv.innerHTML = '';
+        for (const issue of data.issues) {
+            const issueColor = {
+                'CRITICAL': 'border-red-500/50 bg-red-500/10',
+                'HIGH': 'border-orange-500/50 bg-orange-500/10',
+                'MEDIUM': 'border-yellow-500/50 bg-yellow-500/10',
+                'LOW': 'border-blue-500/50 bg-blue-500/10',
+                'INFO': 'border-gray-500/50 bg-gray-500/10'
+            }[issue.severity];
+            
+            issuesDiv.innerHTML += `
+                <div class="p-4 rounded-xl border ${issueColor}">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="px-2 py-0.5 rounded text-xs font-medium ${severityColors[issue.severity]}">${issue.severity}</span>
+                        <span class="px-2 py-0.5 rounded text-xs bg-gray-500/20 text-gray-400">${issue.category}</span>
+                        <span class="font-semibold">${issue.title}</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-2">${issue.description}</p>
+                    <p class="text-sm text-neon-teal"><strong>Fix:</strong> ${issue.recommendation}</p>
+                </div>
+            `;
+        }
+    }
+    
+    async function emergencyLogout() {
+        if (!confirm('This will log out ALL users and enable emergency mode. Continue?')) {
+            return;
+        }
+        
+        try {
+            const response = await fetchWithCSRF('/api/superadmin/emergency-logout', {
+                method: 'POST'
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast(data.message, 'warning');
+                location.reload();
+            } else {
+                showToast(data.error, 'error');
+            }
+        } catch (error) {
+            showToast('Failed to execute emergency logout', 'error');
+        }
+    }
+    
+    async function toggleEmergencyMode() {
+        try {
+            const response = await fetchWithCSRF('/api/superadmin/settings', {
+                method: 'POST',
+                body: JSON.stringify({ emergency_mode: !{{ 'true' if settings.emergency_mode else 'false' }} })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast('Emergency mode toggled', 'success');
+                location.reload();
+            } else {
+                showToast(data.error, 'error');
+            }
+        } catch (error) {
+            showToast('Failed to toggle emergency mode', 'error');
+        }
+    }
+    
+    // Edit User Modal
+    let editUserId = null;
+    
+    function openEditUserModal(userId, username) {
+        editUserId = userId;
+        document.getElementById('editUserModal').classList.remove('hidden');
+        document.getElementById('editUsername').value = username;
+        document.getElementById('editPassword').value = '';
+        document.getElementById('passwordFeedback').textContent = '';
+    }
+    
+    function closeEditUserModal() {
+        document.getElementById('editUserModal').classList.add('hidden');
+        editUserId = null;
+    }
+    
+    async function updateUserUsername() {
+        const newUsername = document.getElementById('editUsername').value.trim();
+        
+        if (!newUsername) {
+            showToast('Username cannot be empty', 'error');
+            return;
+        }
+        
+        if (newUsername.length < 3 || newUsername.length > 80) {
+            showToast('Username must be between 3 and 80 characters', 'error');
+            return;
+        }
+        
+        try {
+            const response = await fetchWithCSRF('/api/superadmin/change-username', {
+                method: 'POST',
+                body: JSON.stringify({
+                    user_id: editUserId,
+                    username: newUsername
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showToast(data.message, 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showToast(data.error, 'error');
+            }
+        } catch (error) {
+            showToast('Error updating username: ' + error.message, 'error');
+        }
+    }
+    
+    async function updateUserPassword() {
+        const newPassword = document.getElementById('editPassword').value;
+        
+        if (!newPassword) {
+            showToast('Password cannot be empty', 'error');
+            return;
+        }
+        
+        try {
+            const response = await fetchWithCSRF('/api/superadmin/change-password', {
+                method: 'POST',
+                body: JSON.stringify({
+                    user_id: editUserId,
+                    password: newPassword
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showToast(data.message, 'success');
+                document.getElementById('editPassword').value = '';
+            } else {
+                showToast(data.error, 'error');
+            }
+        } catch (error) {
+            showToast('Error updating password: ' + error.message, 'error');
+        }
+    }
+    
+    document.getElementById('editPassword').addEventListener('input', function() {
+        const password = this.value;
+        const feedback = document.getElementById('passwordFeedback');
+        
+        if (!password) {
+            feedback.textContent = '';
+            return;
+        }
+        
+        let strength = 0;
+        const patterns = {
+            lowercase: /[a-z]/,
+            uppercase: /[A-Z]/,
+            numbers: /\d/,
+            special: /[!@#$%^&*()_+=\[\]{};:'",.<>?\\|`~]/
+        };
+        
+        if (password.length >= 8) strength++;
+        if (password.length >= 12) strength++;
+        
+        Object.values(patterns).forEach(pattern => {
+            if (pattern.test(password)) strength++;
+        });
+        
+        strength = Math.min(strength, 5);
+        const strengthLevels = ['', 'Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+        feedback.textContent = `Strength: ${strengthLevels[strength]}`;
+        feedback.className = 'text-xs mt-2 ' + (strength >= 3 ? 'text-green-400' : 'text-red-400');
+    });
+</script>
+
+<!-- Edit User Modal -->
+<div id="editUserModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-cyber-card border border-gray-700 rounded-2xl p-6 max-w-md w-full mx-4">
+        <h2 class="text-xl font-bold mb-6">Edit User</h2>
+        
+        <div class="space-y-6">
+            <!-- Change Username -->
+            <div>
+                <label class="block text-sm font-medium mb-2">Username</label>
+                <input type="text" id="editUsername" 
+                    class="w-full px-4 py-2 rounded-lg bg-cyber-darker border border-gray-600 focus:border-neon-teal focus:outline-none"
+                    placeholder="Enter new username">
+                <button onclick="updateUserUsername()" 
+                    class="mt-2 w-full px-4 py-2 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 text-sm font-medium transition-all">
+                    Update Username
+                </button>
+            </div>
+            
+            <!-- Change Password -->
+            <div>
+                <label class="block text-sm font-medium mb-2">New Password</label>
+                <input type="password" id="editPassword" 
+                    class="w-full px-4 py-2 rounded-lg bg-cyber-darker border border-gray-600 focus:border-neon-teal focus:outline-none"
+                    placeholder="Enter new password">
+                <p id="passwordFeedback" class="text-xs mt-2"></p>
+                <button onclick="updateUserPassword()" 
+                    class="mt-2 w-full px-4 py-2 rounded-lg bg-green-500/20 text-green-400 hover:bg-green-500/30 text-sm font-medium transition-all">
+                    Update Password
+                </button>
+            </div>
+        </div>
+        
+        <!-- Close Button -->
+        <div class="mt-6 flex gap-2">
+            <button onclick="closeEditUserModal()" 
+                class="flex-1 px-4 py-2 rounded-lg border border-gray-600 text-gray-300 hover:bg-white/5 font-medium transition-all">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

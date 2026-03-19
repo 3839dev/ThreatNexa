@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Welcome Banner -->
+    <div class="glass rounded-2xl p-6 gradient-border">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold">Welcome back, {{ current_user.username }}!</h2>
+                <p class="text-gray-400 mt-1">Here's your threat intelligence overview</p>
+            </div>
+            {% if not has_keys %}
+            <a href="{{ url_for('main.api_keys') }}" class="px-4 py-2 rounded-xl bg-yellow-500/20 border border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/30 transition-all flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+                Configure API Keys
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Scans -->
+        <div class="glass rounded-2xl p-6 hover:neon-glow-teal transition-all">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm">Total Scans</p>
+                    <p class="text-3xl font-bold mt-1">{{ total_scans }}</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-neon-teal/20 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- High Risk -->
+        <div class="glass rounded-2xl p-6 hover:neon-glow-red transition-all">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm">High Risk</p>
+                    <p class="text-3xl font-bold mt-1 text-red-500">{{ high_risk }}</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Medium Risk -->
+        <div class="glass rounded-2xl p-6 hover:shadow-lg transition-all" style="box-shadow: 0 0 20px rgba(234, 179, 8, 0.2);">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm">Medium Risk</p>
+                    <p class="text-3xl font-bold mt-1 text-yellow-500">{{ medium_risk }}</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-yellow-500/20 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Low Risk -->
+        <div class="glass rounded-2xl p-6 hover:shadow-lg transition-all" style="box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm">Low Risk</p>
+                    <p class="text-3xl font-bold mt-1 text-green-500">{{ low_risk }}</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Risk Distribution Chart -->
+        <div class="glass rounded-2xl p-6">
+            <h3 class="text-lg font-semibold mb-4">Risk Distribution</h3>
+            <div class="h-64 flex items-center justify-center">
+                <canvas id="riskChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Scan Trends Chart -->
+        <div class="glass rounded-2xl p-6">
+            <h3 class="text-lg font-semibold mb-4">Scan Trends (Last 7 Days)</h3>
+            <div class="h-64">
+                <canvas id="trendsChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="glass rounded-2xl p-6">
+        <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <a href="{{ url_for('main.bulk_scan') }}" class="flex items-center gap-4 p-4 rounded-xl bg-gradient-to-r from-neon-teal/10 to-neon-purple/10 border border-neon-teal/30 hover:border-neon-teal/60 transition-all">
+                <div class="w-12 h-12 rounded-xl bg-neon-teal/20 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-neon-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-semibold">Start Bulk Scan</p>
+                    <p class="text-sm text-gray-400">Scan multiple IPs at once</p>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('main.api_keys') }}" class="flex items-center gap-4 p-4 rounded-xl bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-500/30 hover:border-yellow-500/60 transition-all">
+                <div class="w-12 h-12 rounded-xl bg-yellow-500/20 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-semibold">Configure API Keys</p>
+                    <p class="text-sm text-gray-400">Manage your threat intel sources</p>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('main.hash_checker') }}" class="flex items-center gap-4 p-4 rounded-xl bg-gradient-to-r from-neon-purple/10 to-neon-pink/10 border border-neon-purple/30 hover:border-neon-purple/60 transition-all">
+                <div class="w-12 h-12 rounded-xl bg-neon-purple/20 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-neon-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-semibold">Hash Checker</p>
+                    <p class="text-sm text-gray-400">Analyze file hashes</p>
+                </div>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Recent Scans -->
+    <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Recent Scans</h3>
+            <a href="{{ url_for('main.scan_history') }}" class="text-neon-teal hover:underline text-sm">View All</a>
+        </div>
+        
+        {% if recent_scans %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="text-left text-gray-400 text-sm border-b border-gray-700">
+                        <th class="pb-3 font-medium">IP Address</th>
+                        <th class="pb-3 font-medium">Risk Level</th>
+                        <th class="pb-3 font-medium">Score</th>
+                        <th class="pb-3 font-medium">Country</th>
+                        <th class="pb-3 font-medium">Scanned</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-700/50">
+                    {% for scan in recent_scans %}
+                    <tr class="hover:bg-white/5 transition-colors">
+                        <td class="py-3 font-mono">{{ scan.ip_address }}</td>
+                        <td class="py-3">
+                            <span class="px-2 py-1 rounded-lg text-xs font-medium 
+                                {% if scan.risk_level == 'HIGH' %}bg-red-500/20 text-red-400
+                                {% elif scan.risk_level == 'MEDIUM' %}bg-yellow-500/20 text-yellow-400
+                                {% elif scan.risk_level == 'LOW' %}bg-green-500/20 text-green-400
+                                {% else %}bg-gray-500/20 text-gray-400{% endif %}">
+                                {{ scan.risk_level }}
+                            </span>
+                        </td>
+                        <td class="py-3">{{ scan.risk_score }}%</td>
+                        <td class="py-3">{{ scan.country_name or 'Unknown' }}</td>
+                        <td class="py-3 text-gray-400 text-sm">{{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-8 text-gray-400">
+            <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <p>No scans yet. Start your first bulk scan!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Fetch dashboard stats
+    async function loadDashboardStats() {
+        try {
+            const response = await fetch('/api/dashboard/stats');
+            const data = await response.json();
+            
+            // Risk Distribution Chart
+            const riskCtx = document.getElementById('riskChart').getContext('2d');
+            new Chart(riskCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High Risk', 'Medium Risk', 'Low Risk', 'Unknown'],
+                    datasets: [{
+                        data: [
+                            data.risk_distribution.high,
+                            data.risk_distribution.medium,
+                            data.risk_distribution.low,
+                            data.risk_distribution.unknown
+                        ],
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(234, 179, 8, 0.8)',
+                            'rgba(34, 197, 94, 0.8)',
+                            'rgba(107, 114, 128, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(234, 179, 8, 1)',
+                            'rgba(34, 197, 94, 1)',
+                            'rgba(107, 114, 128, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#9ca3af',
+                                padding: 20
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Trends Chart
+            const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+            new Chart(trendsCtx, {
+                type: 'line',
+                data: {
+                    labels: data.trends.map(t => t.date),
+                    datasets: [{
+                        label: 'Scans',
+                        data: data.trends.map(t => t.count),
+                        borderColor: '#14f4c9',
+                        backgroundColor: 'rgba(20, 244, 201, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#9ca3af'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#9ca3af'
+                            }
+                        }
+                    }
+                }
+            });
+        } catch (error) {
+            console.error('Failed to load dashboard stats:', error);
+        }
+    }
+    
+    loadDashboardStats();
+</script>
+{% endblock %}

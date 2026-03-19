@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block auth_content %}
+<div class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <!-- Logo -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-neon-teal to-neon-purple mb-4">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+            </div>
+            <h1 class="text-3xl font-bold gradient-text">ThreatNexa</h1>
+            <p class="text-gray-400 mt-2">Premium SOC Dashboard</p>
+        </div>
+        
+        {% if mode == 'login' %}
+        <!-- Login Form -->
+        <div class="glass rounded-2xl p-8 gradient-border">
+            <h2 class="text-xl font-semibold mb-6 text-center">Welcome Back</h2>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="mb-4 p-3 rounded-lg {% if category == 'danger' %}bg-red-500/10 border border-red-500/50 text-red-400{% elif category == 'success' %}bg-green-500/10 border border-green-500/50 text-green-400{% elif category == 'warning' %}bg-yellow-500/10 border border-yellow-500/50 text-yellow-400{% else %}bg-blue-500/10 border border-blue-500/50 text-blue-400{% endif %} text-sm">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <form method="POST" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Username or Email</label>
+                    <input type="text" name="username" required
+                        class="w-full px-4 py-3 rounded-xl bg-cyber-darker border border-gray-700 focus:border-neon-teal focus:ring-1 focus:ring-neon-teal outline-none transition-all"
+                        placeholder="Enter username or email">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Password</label>
+                    <input type="password" name="password" required
+                        class="w-full px-4 py-3 rounded-xl bg-cyber-darker border border-gray-700 focus:border-neon-teal focus:ring-1 focus:ring-neon-teal outline-none transition-all"
+                        placeholder="Enter password">
+                </div>
+                
+                {% if email_enabled %}
+                <div class="text-right">
+                    <a href="{{ url_for('main.forgot_password') }}" class="text-sm text-neon-teal hover:underline">Forgot Password?</a>
+                </div>
+                {% endif %}
+                
+                <button type="submit"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-neon-teal to-neon-purple text-white font-semibold hover:opacity-90 transition-all neon-glow-teal">
+                    Sign In
+                </button>
+            </form>
+            
+            <p class="text-center text-gray-400 mt-6">
+                Don't have an account? 
+                <a href="{{ url_for('main.signup') }}" class="text-neon-teal hover:underline">Sign up</a>
+            </p>
+        </div>
+        
+        {% elif mode == 'signup' %}
+        <!-- Signup Form -->
+        <div class="glass rounded-2xl p-8 gradient-border">
+            <h2 class="text-xl font-semibold mb-6 text-center">Create Account</h2>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="mb-4 p-3 rounded-lg {% if category == 'danger' %}bg-red-500/10 border border-red-500/50 text-red-400{% else %}bg-blue-500/10 border border-blue-500/50 text-blue-400{% endif %} text-sm">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <form method="POST" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Username</label>
+                    <input type="text" name="username" required minlength="3"
+                        class="w-full px-4 py-3 rounded-xl bg-cyber-darker border border-gray-700 focus:border-neon-teal focus:ring-1 focus:ring-neon-teal outline-none transition-all"
+                        placeholder="Choose a username">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Email</label>
+                    <input type="email" name="email" required
+                        class="w-full px-4 py-3 rounded-xl bg-cyber-darker border border-gray-700 focus:border-neon-teal focus:ring-1 focus:ring-neon-teal outline-none transition-all"
+                        placeholder="Enter your email">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Password</label>
+                    <input type="password" name="password" required minlength="8"
+                        class="w-full px-4 py-3 rounded-xl bg-cyber-darker border border-gray-700 focus:border-neon-teal focus:ring-1 focus:ring-neon-teal outline-none transition-all"
+                        placeholder="Create a password">
+                    <p class="text-xs text-gray-500 mt-1">Min 8 chars, uppercase, number, special char</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Confirm Password</label>
+                    <input type="password" name="confirm_password" required
+                        class="w-full px-4 py-3 rounded-xl bg-cyber-darker border border-gray-700 focus:border-neon-teal focus:ring-1 focus:ring-neon-teal outline-none transition-all"
+                        placeholder="Confirm your password">
+                </div>
+                
+                <button type="submit"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-neon-teal to-neon-purple text-white font-semibold hover:opacity-90 transition-all neon-glow-teal">
+                    Create Account
+                </button>
+            </form>
+            
+            <p class="text-center text-gray-400 mt-6">
+                Already have an account? 
+                <a href="{{ url_for('main.login') }}" class="text-neon-teal hover:underline">Sign in</a>
+            </p>
+        </div>
+        
+        {% elif mode == 'pending' %}
+        <!-- Pending Approval -->
+        <div class="glass rounded-2xl p-8 gradient-border text-center">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-yellow-500/20 flex items-center justify-center">
+                <svg class="w-8 h-8 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <h2 class="text-xl font-semibold mb-2">Pending Approval</h2>
+            <p class="text-gray-400 mb-6">Your account is awaiting admin approval. You'll be able to access all features once approved.</p>
+            
+            {% if current_user.rejection_reason %}
+            <div class="bg-red-500/10 border border-red-500/50 rounded-xl p-4 mb-6">
+                <p class="text-red-400 text-sm"><strong>Rejection Reason:</strong> {{ current_user.rejection_reason }}</p>
+            </div>
+            {% endif %}
+            
+            <a href="{{ url_for('main.logout') }}" class="inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+                Logout
+            </a>
+        </div>
+        
+        {% elif mode == 'error' %}
+        <!-- Error Page -->
+        <div class="glass rounded-2xl p-8 gradient-border text-center">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-500/20 flex items-center justify-center">
+                <span class="text-3xl font-bold text-red-500">{{ error_code }}</span>
+            </div>
+            <h2 class="text-xl font-semibold mb-2">{{ error_message }}</h2>
+            <p class="text-gray-400 mb-6">Something went wrong. Please try again or contact support.</p>
+            
+            <a href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.login') }}" 
+                class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-neon-teal to-neon-purple text-white font-semibold hover:opacity-90 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+                Go Home
+            </a>
+        </div>
+        
+        {% elif mode == 'forgot_password' %}
+        <!-- Forgot Password Form -->
+        <div class="glass rounded-2xl p-8 gradient-border">
+            <h2 class="text-xl font-semibold mb-2 text-center">Forgot Password</h2>
+            <p class="text-gray-400 text-center mb-6">Enter your email to receive a password reset link</p>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="mb-4 p-3 rounded-lg {% if category == 'danger' %}bg-red-500/10 border border-red-500/50 text-red-400{% elif category == 'success' %}bg-green-500/10 border border-green-500/50 text-green-400{% else %}bg-blue-500/10 border border-blue-500/50 text-blue-400{% endif %} text-sm">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <form method="POST" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Email Address</label>
+                    <input type="email" name="email" required
+                        class="w-full px-4 py-3 rounded-xl bg-cyber-darker border border-gray-700 focus:border-neon-teal focus:ring-1 focus:ring-neon-teal outline-none transition-all"
+                        placeholder="Enter your email">
+                </div>
+                
+                <button type="submit"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-neon-teal to-neon-purple text-white font-semibold hover:opacity-90 transition-all neon-glow-teal">
+                    Send Reset Link
+                </button>
+            </form>
+            
+            <p class="text-center text-gray-400 mt-6">
+                Remember your password? 
+                <a href="{{ url_for('main.login') }}" class="text-neon-teal hover:underline">Sign in</a>
+            </p>
+        </div>
+        
+        {% elif mode == 'reset_password' %}
+        <!-- Reset Password Form -->
+        <div class="glass rounded-2xl p-8 gradient-border">
+            <h2 class="text-xl font-semibold mb-2 text-center">Reset Password</h2>
+            <p class="text-gray-400 text-center mb-6">Enter your new password</p>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="mb-4 p-3 rounded-lg {% if category == 'danger' %}bg-red-500/10 border border-red-500/50 text-red-400{% else %}bg-blue-500/10 border border-blue-500/50 text-blue-400{% endif %} text-sm">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <form method="POST" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">New Password</label>
+                    <input type="password" name="password" required minlength="8"
+                        class="w-full px-4 py-3 rounded-xl bg-cyber-darker border border-gray-700 focus:border-neon-teal focus:ring-1 focus:ring-neon-teal outline-none transition-all"
+                        placeholder="Enter new password">
+                    <p class="text-xs text-gray-500 mt-1">Min 8 chars, uppercase, number, special char</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Confirm Password</label>
+                    <input type="password" name="confirm_password" required
+                        class="w-full px-4 py-3 rounded-xl bg-cyber-darker border border-gray-700 focus:border-neon-teal focus:ring-1 focus:ring-neon-teal outline-none transition-all"
+                        placeholder="Confirm new password">
+                </div>
+                
+                <button type="submit"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-neon-teal to-neon-purple text-white font-semibold hover:opacity-90 transition-all neon-glow-teal">
+                    Reset Password
+                </button>
+            </form>
+            
+            <p class="text-center text-gray-400 mt-6">
+                <a href="{{ url_for('main.login') }}" class="text-neon-teal hover:underline">Back to Sign in</a>
+            </p>
+        </div>
+        {% endif %}
+        
+        <!-- Footer -->
+        <p class="text-center text-gray-500 text-sm mt-8">
+            ThreatNexa SOC Dashboard &copy; 2024
+        </p>
+    </div>
+</div>
+{% endblock %}
